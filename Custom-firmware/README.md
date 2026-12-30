@@ -37,6 +37,8 @@ kompyuter o'chsa yoki WiFi uzilsa ham chop etish davom etadi.
 
 ## EXP1 ulanishi (V4.2.2)
 
+![ESP32-CAM va Creality V4.2.2 ulanish sxemasi](../docs/esp32cam-ulanish.png)
+
 Displey olib tashlanadi, uning o'rnida USART3 ishlatiladi. Ikkala tomon ham 3.3V, shuning uchun
 **kuchlanish bo'luvchi kerak emas**.
 
@@ -45,7 +47,10 @@ Displey olib tashlanadi, uning o'rnida USART3 ishlatiladi. Ikkala tomon ham 3.3V
 | PB10 = TX | 3 | GPIO 3 (U0R) |
 | PB11 = RX | 4 | GPIO 1 (U0T) |
 | GND | 9 | GND |
-| +5V | 10 | ulanmaydi, ESP32 alohida 5V 2A manbadan |
+| +5V | 10 | 5V |
+
+ESP32-CAM quvvatni EXP1'dagi 5V pinidan oladi. Kamera yoki WiFi ishlaganda ESP32 qayta yonib ketsa, unga alohida
+5V 2A manba bering. Bunda EXP1'dagi 5V simini uzing, GND esa umumiy qolsin: ikkita 5V manbani birga ulamang.
 
 - Raqamlash ulagichda boshqacha yozilgan bo'lishi mumkin. Avval multimetr bilan GND va +5V'ni
   toping, qolganini shulardan sanang.
@@ -77,7 +82,7 @@ git diff --binary > ../patches/printer-marlin-ender3.patch
 
 ## Ishga tushirish
 
-1. **ESP32-CAM** (printer simlari U0R va U0T dan uzilgan holda).
+1. **ESP32-CAM** (printerga boradigan to'rttala sim uzilgan holda).
    USB'li MB taglik bilan to'g'ridan-to'g'ri ulang. USB-UART adapter bilan: 5V, GND,
    adapter TX → U0R, adapter RX → U0T, GPIO 0 → GND, so'ng RST tugmasini bosing.
    ```

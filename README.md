@@ -51,7 +51,8 @@ Brauzer / slicer ──WiFi──► ESP32-CAM ──UART (EXP1)──► Creali
 ## Kerakli narsalar
 
 - Creality V4.2.2 platali Ender-3
-- AI-Thinker ESP32-CAM va alohida 5V 2A quvvat manbai
+- AI-Thinker ESP32-CAM (quvvatni printerdan oladi)
+- 4 ta Dupont sim
 - FAT32 formatidagi microSD: ESP32 uchun (32 GB gacha) va printerni proshivka qilish uchun
 - ESP32-CAM'ni yuklash uchun USB-UART adapter yoki USB'li MB taglik
 - Kompyuterda Git va [PlatformIO](https://platformio.org/install/cli)
@@ -72,7 +73,7 @@ Creality fayllari ham kerak bo'lsa (taxminan 370 MB): `git submodule update --in
 
 ### 2. ESP32-CAM'ga yuklash
 
-Printer simlari ESP32'dan **uzilgan** bo'lsin.
+Printer simlari ESP32'dan **uzilgan** bo'lsin, 5V ham.
 
 ```
 cd Custom-firmware/wifi-bridge
@@ -97,14 +98,19 @@ pio run
 
 ### 4. Simlarni ulash
 
-Displeyni uzib, ESP32-CAM'ni uning EXP1 ulagichiga ulang:
+Printerni o'chiring, displeyni uzib, ESP32-CAM'ni uning EXP1 ulagichiga ulang:
 
-| Printer (EXP1) | ESP32-CAM |
-|---|---|
-| PB10 (TX) | GPIO 3 (U0R) |
-| PB11 (RX) | GPIO 1 (U0T) |
-| GND | GND |
-| +5V | **ulanmaydi**, ESP32 alohida 5V manbadan ishlaydi |
+![ESP32-CAM va Creality V4.2.2 ulanish sxemasi](docs/esp32cam-ulanish.png)
+
+| Printer | EXP1 pin | ESP32-CAM |
+|---|---|---|
+| PB10 (TX) | 3 | U0R (RX0, GPIO 3) |
+| PB11 (RX) | 4 | U0T (TX0, GPIO 1) |
+| GND | 9 | GND |
+| 5V | 10 | 5V |
+
+ESP32-CAM quvvatni EXP1'dagi 5V pinidan oladi. Kamera yoki WiFi ishlaganda ESP32 qayta yonib ketsa, unga alohida
+5V 2A manba bering. Bunda EXP1'dagi 5V simini uzing, GND esa umumiy qolsin: ikkita 5V manbani birga ulamang.
 
 GPIO 12 ni bo'sh qoldiring. Pin raqamlari va ularni multimetr bilan topish:
 [EXP1 ulanishi](Custom-firmware/README.md#exp1-ulanishi-v422).

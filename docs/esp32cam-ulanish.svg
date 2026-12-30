@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 910" width="1300" height="910" font-family="DejaVu Sans, Verdana, Arial, sans-serif">
+<title>ESP32-CAM va Creality V4.2.2 ulanish sxemasi</title>
+<rect x="0" y="0" width="1300" height="910" rx="0" fill="#ffffff" stroke="none" stroke-width="1"/>
+<text x="650" y="46" font-size="28" fill="#1b2430" text-anchor="middle" font-weight="bold">ESP32-CAM ↔ Creality V4.2.2 (EXP1) ulanishi</text>
+<rect x="50" y="100" width="480" height="550" rx="14" fill="#e8eef5" stroke="#8797a8" stroke-width="2"/>
+<text x="290" y="134" font-size="20" fill="#1b2430" text-anchor="middle" font-weight="bold">Creality V4.2.2 platasi</text>
+<text x="980" y="96" font-size="20" fill="#1b2430" text-anchor="middle" font-weight="bold">ESP32-CAM (AI-Thinker)</text>
+<text x="980" y="119" font-size="15" fill="#51606f" text-anchor="middle" font-weight="normal">kamera tomondan, antenna tepada</text>
+<rect x="800" y="130" width="360" height="540" rx="30" fill="#20262e" stroke="none" stroke-width="1"/>
+<text x="980" y="170" font-size="14" fill="#aeb9c5" text-anchor="middle" font-weight="normal">antenna tomoni</text>
+<rect x="826" y="250" width="44" height="44" rx="4" fill="#f4f4ee" stroke="none" stroke-width="1"/>
+<circle cx="848" cy="272" r="16" fill="#ffd23f"/>
+<text x="880" y="277" font-size="13" fill="#aeb9c5" text-anchor="start" font-weight="normal">flash LED</text>
+<rect x="867" y="302" width="226" height="48" rx="4" fill="#e9e9e4" stroke="none" stroke-width="1"/>
+<rect x="944" y="350" width="72" height="76" rx="0" fill="#c9741a" stroke="none" stroke-width="1"/>
+<rect x="897" y="474" width="166" height="196" rx="4" fill="#a9b0b8" stroke="none" stroke-width="1"/>
+<text x="980" y="655" font-size="14" fill="#20262e" text-anchor="middle" font-weight="normal">microSD</text>
+<rect x="927" y="426" width="106" height="106" rx="6" fill="#101419" stroke="#4a5560" stroke-width="2"/>
+<circle cx="980" cy="479" r="42" fill="#1b2128" stroke="#5a6672" stroke-width="3"/><circle cx="980" cy="479" r="17" fill="#2b4c9b"/>
+<path d="M365 320 H690 V401 H828" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+<path d="M235 320 H95 V180 H740 V390 A11 11 0 0 1 740 412 V435 H828" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+<path d="M365 500 H640 V705 H1195 V605 H1132" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+<path d="M235 500 H95 V590 H595 V750 H1240 V571 H1132" fill="none" stroke="#ffffff" stroke-width="11" stroke-linejoin="round"/>
+<path d="M365 320 H690 V401 H828" fill="none" stroke="#1d5fd1" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M235 320 H95 V180 H740 V390 A11 11 0 0 1 740 412 V435 H828" fill="none" stroke="#16803c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M365 500 H640 V705 H1195 V605 H1132" fill="none" stroke="#d62828" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M235 500 H95 V590 H595 V750 H1240 V571 H1132" fill="none" stroke="#222222" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="205" y="230" width="190" height="300" rx="8" fill="#3a434d" stroke="none" stroke-width="1"/>
+<rect x="199" y="358" width="12" height="44" rx="0" fill="#e8eef5" stroke="none" stroke-width="1"/>
+<text x="300" y="218" font-size="18" fill="#1b2430" text-anchor="middle" font-weight="bold">EXP1</text>
+<rect x="231" y="241" width="38" height="38" rx="5" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="250" y="266" font-size="17" fill="#1b2430" text-anchor="middle" font-weight="bold">1</text>
+<text x="188" y="265" font-size="14" fill="#6b7885" text-anchor="end" font-weight="normal">PC6</text>
+<rect x="331" y="241" width="38" height="38" rx="5" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="350" y="266" font-size="17" fill="#1b2430" text-anchor="middle" font-weight="bold">2</text>
+<text x="406" y="265" font-size="14" fill="#6b7885" text-anchor="start" font-weight="normal">PB2</text>
+<path d="M250 320 H205" stroke="#16803c" stroke-width="5"/>
+<rect x="231" y="301" width="38" height="38" rx="5" fill="#16803c" stroke="#ffffff" stroke-width="2.5"/>
+<text x="250" y="326" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+<text x="188" y="310" font-size="15" fill="#16803c" text-anchor="end" font-weight="bold">PB10 (TX)</text>
+<path d="M350 320 H395" stroke="#1d5fd1" stroke-width="5"/>
+<rect x="331" y="301" width="38" height="38" rx="5" fill="#1d5fd1" stroke="#ffffff" stroke-width="2.5"/>
+<text x="350" y="326" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+<text x="406" y="310" font-size="15" fill="#1d5fd1" text-anchor="start" font-weight="bold">PB11 (RX)</text>
+<rect x="231" y="361" width="38" height="38" rx="5" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="250" y="386" font-size="17" fill="#1b2430" text-anchor="middle" font-weight="bold">5</text>
+<text x="188" y="385" font-size="14" fill="#6b7885" text-anchor="end" font-weight="normal">PB14</text>
+<rect x="331" y="361" width="38" height="38" rx="5" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="350" y="386" font-size="17" fill="#1b2430" text-anchor="middle" font-weight="bold">6</text>
+<text x="406" y="385" font-size="14" fill="#6b7885" text-anchor="start" font-weight="normal">PB13</text>
+<rect x="231" y="421" width="38" height="38" rx="5" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="250" y="446" font-size="17" fill="#1b2430" text-anchor="middle" font-weight="bold">7</text>
+<text x="188" y="445" font-size="14" fill="#6b7885" text-anchor="end" font-weight="normal">PB12</text>
+<rect x="331" y="421" width="38" height="38" rx="5" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="350" y="446" font-size="17" fill="#1b2430" text-anchor="middle" font-weight="bold">8</text>
+<text x="406" y="445" font-size="14" fill="#6b7885" text-anchor="start" font-weight="normal">PB15</text>
+<path d="M250 500 H205" stroke="#222222" stroke-width="5"/>
+<rect x="231" y="481" width="38" height="38" rx="5" fill="#222222" stroke="#ffffff" stroke-width="2.5"/>
+<text x="250" y="506" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">9</text>
+<text x="188" y="490" font-size="15" fill="#222222" text-anchor="end" font-weight="bold">GND</text>
+<path d="M350 500 H395" stroke="#d62828" stroke-width="5"/>
+<rect x="331" y="481" width="38" height="38" rx="5" fill="#d62828" stroke="#ffffff" stroke-width="2.5"/>
+<text x="350" y="506" font-size="17" fill="#ffffff" text-anchor="middle" font-weight="bold">10</text>
+<text x="406" y="490" font-size="15" fill="#d62828" text-anchor="start" font-weight="bold">5V</text>
+<text x="196" y="407" font-size="12" fill="#6b7885" text-anchor="end" font-weight="normal">kalit o'yig'i</text>
+<circle cx="828" cy="367" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="848" y="373" font-size="13" fill="#9aa6b2" text-anchor="start" font-weight="normal">GND</text>
+<circle cx="828" cy="401" r="12" fill="#1d5fd1" stroke="#ffffff" stroke-width="2.5"/>
+<text x="848" y="407" font-size="12.5" fill="#ffffff" text-anchor="start" font-weight="bold">U0T (TX0)</text>
+<circle cx="828" cy="435" r="12" fill="#16803c" stroke="#ffffff" stroke-width="2.5"/>
+<text x="848" y="441" font-size="12.5" fill="#ffffff" text-anchor="start" font-weight="bold">U0R (RX0)</text>
+<circle cx="828" cy="469" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="848" y="475" font-size="13" fill="#9aa6b2" text-anchor="start" font-weight="normal">VCC</text>
+<circle cx="828" cy="503" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="848" y="509" font-size="13" fill="#9aa6b2" text-anchor="start" font-weight="normal">GND</text>
+<circle cx="828" cy="537" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="848" y="543" font-size="13" fill="#9aa6b2" text-anchor="start" font-weight="normal">IO0</text>
+<circle cx="828" cy="571" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="848" y="577" font-size="13" fill="#9aa6b2" text-anchor="start" font-weight="normal">IO16</text>
+<circle cx="828" cy="605" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="848" y="611" font-size="13" fill="#9aa6b2" text-anchor="start" font-weight="normal">3V3</text>
+<circle cx="1132" cy="367" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="1112" y="373" font-size="13" fill="#9aa6b2" text-anchor="end" font-weight="normal">IO4</text>
+<circle cx="1132" cy="401" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="1112" y="407" font-size="13" fill="#9aa6b2" text-anchor="end" font-weight="normal">IO2</text>
+<circle cx="1132" cy="435" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="1112" y="441" font-size="13" fill="#9aa6b2" text-anchor="end" font-weight="normal">IO14</text>
+<circle cx="1132" cy="469" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="1112" y="475" font-size="13" fill="#9aa6b2" text-anchor="end" font-weight="normal">IO15</text>
+<circle cx="1132" cy="503" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="1112" y="509" font-size="13" fill="#9aa6b2" text-anchor="end" font-weight="normal">IO13</text>
+<circle cx="1132" cy="537" r="9" fill="#c8b46a" stroke="none" stroke-width="2.5"/>
+<text x="1112" y="543" font-size="13" fill="#9aa6b2" text-anchor="end" font-weight="normal">IO12</text>
+<circle cx="1132" cy="571" r="12" fill="#222222" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1112" y="577" font-size="16" fill="#ffffff" text-anchor="end" font-weight="bold">GND</text>
+<circle cx="1132" cy="605" r="12" fill="#d62828" stroke="#ffffff" stroke-width="2.5"/>
+<text x="1112" y="611" font-size="16" fill="#ffffff" text-anchor="end" font-weight="bold">5V</text>
+<rect x="574.0" y="165" width="116" height="30" rx="15" fill="#ffffff" stroke="#16803c" stroke-width="2.5"/>
+<text x="632" y="186" font-size="15" fill="#16803c" text-anchor="middle" font-weight="bold">TX → RX0</text>
+<rect x="542.0" y="305" width="116" height="30" rx="15" fill="#ffffff" stroke="#1d5fd1" stroke-width="2.5"/>
+<text x="600" y="326" font-size="15" fill="#1d5fd1" text-anchor="middle" font-weight="bold">RX ← TX0</text>
+<rect x="948.0" y="690" width="64" height="30" rx="15" fill="#ffffff" stroke="#d62828" stroke-width="2.5"/>
+<text x="980" y="711" font-size="15" fill="#d62828" text-anchor="middle" font-weight="bold">5V</text>
+<rect x="944.0" y="735" width="72" height="30" rx="15" fill="#ffffff" stroke="#222222" stroke-width="2.5"/>
+<text x="980" y="756" font-size="15" fill="#222222" text-anchor="middle" font-weight="bold">GND</text>
+<rect x="50" y="790" width="1200" height="96" rx="10" fill="#fff6dc" stroke="#e2b93b" stroke-width="1.5"/>
+<text x="72" y="819" font-size="16" fill="#1b2430" text-anchor="start" font-weight="normal">•  TX va RX kesishadi: platadagi TX ESP32'ning RX0 (U0R) piniga, RX esa TX0 (U0T) piniga boradi.</text>
+<text x="72" y="846" font-size="16" fill="#1b2430" text-anchor="start" font-weight="normal">•  ESP32-CAM'ga USB orqali proshivka yuklashdan oldin EXP1'dagi to'rttala simni uzing.</text>
+<text x="72" y="873" font-size="16" fill="#1b2430" text-anchor="start" font-weight="normal">•  EXP1'ni ulashdan oldin GND va 5V pinlarini multimetr bilan tekshiring. IO12 bo'sh qolsin.</text>
+</svg>
