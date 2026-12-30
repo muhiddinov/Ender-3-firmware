@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ender-3</title>
+<meta name="theme-color" content="#eaeeee">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b7468'/%3E%3Cpath d='M9 24h14M11 19h10M9 14h14M12 9h8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#eaeeee;--card:#fff;--well:#f1f4f4;--line:#d5dcdc;--ink:#152021;--soft:#566465;--accent:#0b7468;--on:#fff;--tint:#d9ece9;
+--s1:#257de0;--s2:#f47230;--stop:#c31c22;--bad:#a5161b;--badbg:#fbe4e3;--warn:#7a4b00;--warnbg:#fdeecb;--r:14px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1415;--card:#191f20;--well:#222a2b;--line:#344041;--ink:#ecf1f0;--soft:#9fadad;--accent:#3cc4b0;--on:#05211d;--tint:#1b3a36;
+--s1:#338ced;--s2:#e76624;--stop:#d3272d;--bad:#ff9d98;--badbg:#401b1c;--warn:#ffcf70;--warnbg:#3a2c0d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+h1,h2,p,ul{margin:0;padding:0}
+h2{font-size:1rem;font-weight:650}
+svg.i{width:1.35em;height:1.35em;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button,input,select{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.5rem 1rem;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);touch-action:manipulation}
+button:hover:not(:disabled),.btn:hover{border-color:var(--soft)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.pri{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.dng{color:var(--bad)}
+.ghost{border-color:transparent;background:transparent}
+.sq{padding:0;width:44px}
+button.grow{min-width:min-content}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input:not([type=range]):not([type=checkbox]):not([type=file]){width:100%;min-height:44px;padding:.5rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--well)}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input::-webkit-inner-spin-button{display:none}
+input[type=range]{width:100%;height:32px;accent-color:var(--accent);margin:0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0}
+label{display:block}
+label>span{display:block;font-size:.875rem;color:var(--soft);margin-bottom:.25rem}
+.soft{color:var(--soft)}.sm{font-size:.875rem}
+.row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.sb{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.stack{display:grid;gap:.9rem;align-content:start}
+
+/* login */
+#gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:1.25rem}
+#gate form{width:min(100%,25rem);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.75rem;display:grid;gap:1rem}
+#gate svg.obj{height:120px;display:block;margin:0 auto}
+#gate h1{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+#gerr{color:var(--bad)}
+.eye{position:relative}.eye input{padding-right:3.2rem!important}.eye button{position:absolute;right:0;bottom:0}
+
+/* frame */
+#app{min-height:100vh;min-height:100dvh;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:.75rem;padding:calc(.6rem + env(safe-area-inset-top)) 1rem .6rem;background:var(--bg);border-bottom:1px solid var(--line)}
+header b{font-size:1.1rem;letter-spacing:-.01em}
+#pill{display:inline-flex;align-items:center;gap:.45rem;font-size:.875rem;color:var(--soft);min-width:0}
+#pill i{width:9px;height:9px;border-radius:50%;background:var(--soft);flex:none}
+#pill[data-s=idle] i,#pill[data-s=printing] i{background:var(--accent)}
+#pill[data-s=paused] i{background:var(--s2)}#pill[data-s=fault] i{background:var(--stop)}
+#stop{margin-left:auto;background:var(--stop);border-color:var(--stop);color:#fff;font-weight:750;letter-spacing:.04em;padding:.5rem 1.1rem}
+nav{position:fixed;z-index:6;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border-radius:10px;color:var(--soft);text-decoration:none;font-size:.78rem;font-weight:600}
+nav a[aria-current]{color:var(--accent)}
+nav a:hover{color:var(--ink)}
+main{padding:1rem;max-width:1180px;margin:0 auto}
+.grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem;display:grid;gap:.9rem;align-content:start;min-width:0}
+.note{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;padding:.8rem 1rem;border-radius:var(--r);margin-bottom:1rem;background:var(--warnbg);color:var(--warn)}
+.note.bad{background:var(--badbg);color:var(--bad)}
+.note p{flex:1 1 14rem}
+
+/* job */
+.job{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.1rem;align-items:center}
+.job svg.obj{width:clamp(84px,25vw,168px);height:auto;display:block}
+.obj line{stroke:var(--line);stroke-width:5;stroke-linecap:round;transition:stroke .4s}
+.obj line.on{stroke:var(--accent)}
+.obj path{fill:var(--soft);transition:transform .5s}
+#jn{font-weight:650;overflow-wrap:anywhere}
+#jp{font-size:clamp(2.6rem,11vw,4.25rem);line-height:1;font-weight:700;letter-spacing:-.04em}
+#jp small{font-size:.45em;font-weight:600;letter-spacing:0;color:var(--soft);margin-left:.1em}
+.facts{display:flex;gap:1.5rem;flex-wrap:wrap}
+.facts dt{font-size:.8rem;color:var(--soft)}.facts dd{margin:0;font-weight:650}
+dl{margin:0}
+
+/* temperature */
+.temps{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.temp{border-left:4px solid var(--c);padding-left:.75rem}
+.temp b{display:block;font-size:1.75rem;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+#chart{position:relative;touch-action:pan-y}
+#chart svg{display:block;width:100%;height:210px}
+#chart text{font-size:12px;fill:var(--soft)}
+#tip{position:absolute;top:4px;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:.4rem .6rem;font-size:.8rem;white-space:nowrap}
+details summary{cursor:pointer;color:var(--soft);font-size:.875rem;padding:.4rem 0}
+table{width:100%;border-collapse:collapse;font-size:.875rem}td,th{text-align:right;padding:.3rem .4rem;border-top:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+#cam{width:100%;border-radius:10px;background:var(--well);aspect-ratio:4/3;object-fit:cover}
+
+/* files */
+#crumb{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem;min-width:0}
+#crumb button{min-height:36px;padding:.2rem .5rem;overflow-wrap:anywhere;text-align:left}
+#drop{border:2px dashed var(--line);border-radius:var(--r);padding:1rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+#drop.over{border-color:var(--accent);background:var(--tint)}
+.bar{height:8px;border-radius:4px;background:var(--well);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+#list{list-style:none;display:grid}
+#list li{display:flex;align-items:center;gap:.5rem;padding:.45rem 0;border-top:1px solid var(--line);position:relative}
+#list li>svg{color:var(--soft)}
+.fn{flex:1;min-width:0;display:block;text-align:left;border:0;background:none;padding:.2rem .3rem;min-height:44px;font-weight:600;overflow-wrap:anywhere}
+p.fn{display:grid;align-content:center}
+.fn small{display:block;font-weight:400;color:var(--soft)}
+.empty{padding:2rem 1rem;text-align:center;color:var(--soft)}
+#menu{width:min(100% - 2rem,22rem)}
+
+/* control */
+.seg{display:flex;background:var(--well);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;min-height:40px;padding:.2rem .5rem;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.pads{display:flex;gap:1.25rem;justify-content:center}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(56px,76px));grid-auto-rows:minmax(56px,68px);gap:6px}
+.pad.z{grid-template-columns:minmax(56px,76px)}
+.pad button{padding:0;flex-direction:column;gap:0;font-size:.875rem;background:var(--well)}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:end}
+.bed{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(100%,22rem);aspect-ratio:1;margin:0 auto;padding:12px;background:var(--well);border:1px solid var(--line);border-radius:12px}
+.bed button{padding:0;height:100%;font-size:1.05rem}
+.bed button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.steps{list-style:none;display:grid;gap:.6rem;counter-reset:s}
+.steps li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;align-items:center;border-top:1px solid var(--line);padding-top:.6rem}
+.steps li::before{counter-increment:s;content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.875rem}
+#log{background:var(--well);border-radius:10px;padding:.75rem;height:220px;overflow:auto;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.preset{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem}
+.net{width:100%;justify-content:space-between;border:0;border-top:1px solid var(--line);border-radius:0;font-weight:500;text-align:left;overflow-wrap:anywhere}
+
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:1.4rem;width:min(100% - 2rem,26rem)}
+dialog::backdrop{background:rgb(5 15 15/.55)}
+dialog form,#menu>div{display:grid;gap:1rem}
+#menu>div{gap:.4rem}#menu button{justify-content:flex-start}
+.end{justify-content:flex-end}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--card);padding:.7rem 1.1rem;border-radius:10px;max-width:calc(100% - 2rem);width:max-content}
+
+@media(pointer:coarse){#dhint{display:none}}
+@media(max-width:430px){nav{padding-inline:2px}nav a{font-size:.7rem}}
+@media(max-width:380px){.pads{gap:.6rem}.pad{grid-template-columns:repeat(3,minmax(48px,1fr))}.pad.z{grid-template-columns:56px}}
+@media(min-width:720px){
+ #app{padding:0 0 0 92px}
+ nav{inset:0 auto 0 0;width:92px;grid-template-columns:1fr;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:76px 8px 8px}
+ nav a{min-height:64px}nav a[aria-current]{background:var(--tint)}
+ main{padding:1.25rem}
+ .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}
+ #toast{bottom:1.5rem}
+}
+@media(min-width:1100px){
+ #app{padding-left:216px}nav{width:216px;padding:76px 12px 12px}
+ nav a{flex-direction:row;justify-content:flex-start;gap:.75rem;font-size:.95rem;min-height:48px;padding:0 .9rem}
+ main{padding:1.75rem}
+ #p-status .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#p-status .wide{grid-column:auto}
+ .job svg.obj{width:190px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden>
+<symbol id="i-status" viewBox="0 0 24 24"><path d="M4 20h16M6 16h12M7.5 12h9M12 3v5M9.5 3h5"/></symbol>
+<symbol id="i-files" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.500 5H9l2 2.500h8.500A1.500 1.500 0 0 1 21 9v9a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 18z"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+<symbol id="i-tool" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2.500"/><path d="M12 3.500v6M12 14.500v6M20.500 12v9"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.500V20h12V9.500"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></symbol>
+</svg>
+
+<div id="gate" hidden><form id="gform">
+ <svg class="obj" viewBox="0 0 120 150" aria-hidden="true"></svg>
+ <h1 id="gt"></h1><p id="gd" class="soft"></p>
+ <input name="username" value="ender3" autocomplete="username" hidden>
+ <label class="eye"><span>Parol</span><input id="gp" type="password" required maxlength="64"><button type="button" id="geye" class="ghost sq" aria-label="Parolni ko'rsatish" aria-pressed="false"><svg class="i"><use href="#i-eye"/></svg></button></label>
+ <p id="gerr" role="alert" hidden></p>
+ <button class="pri" id="gb"></button>
+ <p class="soft sm" id="gh">Parol esdan chiqdimi? SD kartaga <b>reset-password.txt</b> nomli bo'sh fayl qo'ying va ESP32'ni qayta yoqing.</p>
+</form></div>
+
+<div id="app" hidden>
+<header><b>Ender-3</b><span id="pill" role="status"><i></i><span></span></span><button id="stop" title="Printerni darhol to'xtatadi">STOP</button></header>
+<nav aria-label="Bo'limlar">
+ <a href="#status"><svg class="i"><use href="#i-status"/></svg>Holat</a>
+ <a href="#files"><svg class="i"><use href="#i-files"/></svg>Fayllar</a>
+ <a href="#control"><svg class="i"><use href="#i-move"/></svg>Boshqaruv</a>
+ <a href="#service"><svg class="i"><use href="#i-tool"/></svg>Xizmat</a>
+ <a href="#settings"><svg class="i"><use href="#i-set"/></svg>Sozlamalar</a>
+</nav>
+<main>
+<div id="note" class="note" role="alert" hidden><p></p><button hidden></button></div>
+
+<section id="p-status"><div class="grid g2">
+ <div class="card wide"><div class="job">
+  <svg class="obj" viewBox="0 0 120 150" aria-hidden="true"></svg>
+  <div class="stack">
+   <div><p id="js" class="soft"></p><p id="jn"></p></div>
+   <p id="jp"></p>
+   <dl class="facts" id="jf"><div><dt>O'tdi</dt><dd id="je"></dd></div><div><dt>Qoldi (taxminan)</dt><dd id="jl"></dd></div><div><dt>Tugaydi</dt><dd id="jt"></dd></div></dl>
+  </div></div>
+  <div class="row">
+   <a class="btn pri" id="bpick" href="#files"><svg class="i"><use href="#i-files"/></svg>Fayl tanlash</a>
+   <button class="pri" id="bagain"><svg class="i"><use href="#i-play"/></svg>Yana chop etish</button>
+   <button class="pri" id="bpause"><svg class="i"><use href="#i-pause"/></svg>Pauza</button>
+   <button class="pri" id="bresume"><svg class="i"><use href="#i-play"/></svg>Davom ettirish</button>
+   <a class="btn" id="bfil" href="#service"><svg class="i"><use href="#i-tool"/></svg>Filament</a>
+   <button class="dng" id="bcancel"><svg class="i"><use href="#i-x"/></svg>Bekor qilish</button>
+  </div>
+ </div>
+ <div class="card wide">
+  <h2>Harorat</h2>
+  <div class="temps">
+   <div class="temp" style="--c:var(--s2)"><span class="soft sm">Soplo</span><b id="th"></b><span class="soft sm" id="tht"></span></div>
+   <div class="temp" style="--c:var(--s1)"><span class="soft sm">Stol</span><b id="tb"></b><span class="soft sm" id="tbt"></span></div>
+  </div>
+  <div id="chart"><svg role="img" aria-label="Soplo va stol haroratining oxirgi 15 daqiqadagi grafigi"></svg><div id="tip" hidden></div></div>
+  <p class="soft sm">Uzuq chiziq: belgilangan harorat</p>
+  <details id="tdet"><summary>Jadval ko'rinishi</summary><table><thead><tr><th>Vaqt</th><th>Soplo</th><th>Stol</th></tr></thead><tbody id="tbl"></tbody></table></details>
+ </div>
+ <div class="card wide" id="ccam" hidden><div class="row sb"><h2>Kamera</h2><label class="row"><input type="checkbox" id="camon" checked> Jonli</label></div><img id="cam" alt="Printer kamerasi"></div>
+</div></section>
+
+<section id="p-files" hidden><div class="card">
+ <div class="row sb"><div id="crumb" class="grow"></div><span id="free" class="soft sm"></span></div>
+ <div id="fbody" class="stack">
+  <div id="drop"><div class="row"><button class="pri" id="bup"><svg class="i"><use href="#i-up"/></svg>G-code yuklash</button><button id="bmk">Yangi papka</button><button id="bej" class="ghost">Kartani chiqarish</button></div><span class="soft sm" id="dhint">yoki faylni shu yerga tashlang</span><input id="fin" type="file" multiple hidden></div>
+  <div id="upl" class="stack" hidden><div class="row sb"><span id="un" class="grow sm"></span><button id="ux" class="ghost">To'xtatish</button></div><div class="bar"><i></i></div></div>
+  <ul id="list"></ul>
+ </div>
+ <p id="fempty" class="empty" hidden></p>
+</div></section>
+
+<section id="p-control" hidden><div class="grid g2">
+ <div class="card"><h2>Harakat</h2>
+  <div class="seg" id="steps" role="group" aria-label="Qadam, mm"></div>
+  <div class="pads">
+   <div class="pad"><span></span><button data-j="y1">↑<b>Y+</b></button><span></span><button data-j="x-1">←<b>X−</b></button><button data-g="G28 X Y" aria-label="X va Y ni bosh nuqtaga"><svg class="i"><use href="#i-home"/></svg>XY</button><button data-j="x1">→<b>X+</b></button><span></span><button data-j="y-1">↓<b>Y−</b></button></div>
+   <div class="pad z"><button data-j="z1">↑<b>Z+</b></button><button data-g="G28 Z" aria-label="Z ni bosh nuqtaga"><svg class="i"><use href="#i-home"/></svg>Z</button><button data-j="z-1">↓<b>Z−</b></button></div>
+  </div>
+  <div class="stack" style="gap:.6rem"><button data-g="G28"><svg class="i"><use href="#i-home"/></svg>Hammasini bosh nuqtaga</button><button data-g="M84">Motorlarni bo'shatish</button></div>
+  <p class="soft sm">Siljitishdan oldin bosh nuqtaga qaytaring, aks holda printer chegarasini bilmaydi.</p>
+ </div>
+ <div class="card"><h2>Harorat</h2>
+  <div class="row" id="pres"></div>
+  <form class="set" data-t="hotend"><label><span>Soplo, °C <b id="ch"></b></span><input type="number" inputmode="numeric" min="0" max="260" required></label><button>Belgilash</button></form>
+  <form class="set" data-t="bed"><label><span>Stol, °C <b id="cb"></b></span><input type="number" inputmode="numeric" min="0" max="115" required></label><button>Belgilash</button></form>
+  <div class="row sb" style="border-top:1px solid var(--line);padding-top:.9rem"><h2>Plastik</h2><span class="soft sm" id="cold">Avval soploni 170 °C dan oshiring</span></div>
+  <div class="row"><button class="grow" data-e="-1">10 mm tortish</button><button class="grow" data-e="1">10 mm chiqarish</button></div>
+ </div>
+ <div class="card"><h2>Ventilator va tezlik</h2>
+  <label><span class="row sb">Detal ventilatori <b id="fanv"></b></span><input type="range" id="fan" min="0" max="100" step="5"></label>
+  <label><span class="row sb">Chop etish tezligi <b id="spdv"></b></span><input type="range" id="spd" min="50" max="200" step="5"></label>
+  <div id="baby" class="stack"><p class="sm soft">Birinchi qatlam: soplo balandligini jonli sozlash</p><div class="row"><button class="grow" data-b="-0.05">Pastga 0,05</button><button class="grow" data-b="0.05">Yuqoriga 0,05</button></div></div>
+ </div>
+ <div class="card"><h2>G-code konsoli</h2><pre id="log" tabindex="0" aria-label="Printer javoblari"></pre>
+  <form class="set" id="gform2"><label><span>Buyruq</span><input id="gc" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="M119" maxlength="80" required></label><button>Yuborish</button></form>
+ </div>
+</div></section>
+
+<section id="p-service" hidden><div class="grid g2">
+ <div class="card"><h2>Stol kalibrovkasi</h2>
+  <p class="soft sm">Nuqtani bosing, soplo o'sha joyga boradi. Birinchi bosishda printer bosh nuqtaga qaytadi. Stolni oldindan isitib oling.</p>
+  <div class="seg" id="lowseg" role="group" aria-label="Soplo balandligi"></div>
+  <div><p class="soft sm" style="text-align:center">orqa</p><div class="bed" id="bed" role="group" aria-label="Stol nuqtalari"></div><p class="soft sm" style="text-align:center">old</p></div>
+  <p class="sm" id="lst" role="status"></p>
+  <p class="soft sm" id="lhint"></p>
+  <button id="ldone">Kalibrovkani tugatish</button>
+ </div>
+ <div class="card"><h2>Filament almashtirish</h2>
+  <div class="row sb" id="fpause"><p class="soft sm grow">Chop etish ketyapti. Filamentni almashtirish uchun avval pauza qiling.</p><button class="pri" id="fpb">Pauza</button></div>
+  <div><p class="soft sm" style="margin-bottom:.35rem">Plastik turi</p><div class="seg" id="fmat" role="group" aria-label="Plastik turi"></div></div>
+  <p class="sm" id="fst" role="status"></p>
+  <ol class="steps" style="margin:0;padding:0">
+   <li id="fup"><span class="sm">Soplo stoldan baland bo'lsin</span><button id="fz">50 mm ko'tarish</button></li>
+   <li><span class="sm">Eskisini chiqarish. To'xtagach, filamentni tortib oling.</span><button data-f="unload">Chiqarish</button></li>
+   <li><span class="sm">Yangisini ekstruderga tishli g'ildirak ushlaguncha kiriting</span><button data-f="load">Yuklash</button></li>
+   <li><span class="sm">Rangi toza chiqmasa, yana 20 mm chiqaring</span><button data-f="purge">Yana 20 mm</button></li>
+  </ol>
+  <div class="row"><button class="dng grow" id="fstop">To'xtatish</button><button class="grow" id="fcool">Sovitish</button><button class="pri grow" id="fres">Chop etishni davom ettirish</button></div>
+ </div>
+</div></section>
+
+<section id="p-settings" hidden><div class="grid g2">
+ <div class="card"><h2>WiFi</h2><p id="wnow" class="soft"></p>
+  <button id="bscan">Tarmoqlarni qidirish</button><div id="nets"></div>
+  <form id="wform" class="stack"><label><span>Tarmoq nomi</span><input id="ss" maxlength="32" required autocomplete="off"></label><label><span>Tarmoq paroli</span><input id="pw" type="password" maxlength="63" autocomplete="off"></label><button class="pri">Saqlash va ulanish</button></form>
+ </div>
+ <div class="card"><h2>Plastik sozlamalari</h2><form id="pform" class="stack"><div class="preset soft sm"><span>Nomi</span><span>Soplo, °C</span><span>Stol, °C</span></div><div id="prow" class="stack"></div><button>Saqlash</button></form></div>
+ <div class="card"><h2>Slicer'dan yuklash</h2><p class="soft sm">Creality Print yoki OrcaSlicer'da printer ulanishiga shularni yozing:</p>
+  <dl class="stack"><div><dt class="soft sm">Turi</dt><dd style="margin:0"><b>Octo/Klipper</b></dd></div><div><dt class="soft sm">Manzil</dt><dd style="margin:0"><b id="oct"></b></dd></div><div><dt class="soft sm">API Key</dt><dd style="margin:0"><b>shu sahifaga kirish parolingiz</b></dd></div></dl></div>
+ <div class="card"><h2>Kirish paroli</h2><form id="aform" class="stack"><input name="username" value="ender3" autocomplete="username" hidden><label><span>Hozirgi parol</span><input id="po" type="password" required autocomplete="current-password"></label><label><span>Yangi parol, kamida 6 belgi</span><input id="pn" type="password" required minlength="6" maxlength="64" autocomplete="new-password"></label><button>Parolni almashtirish</button></form>
+  <p class="soft sm">Almashtirilganda boshqa qurilmalar tizimdan chiqadi. Tarmoq papkasi ham shu parol bilan ochiladi.</p><button id="bout">Bu qurilmadan chiqish</button></div>
+ <div class="card"><h2>Ko'rinish</h2><div class="seg" id="theme" role="group" aria-label="Mavzu"></div>
+  <h2>Qurilma</h2><dl id="inf" class="facts"></dl>
+  <div class="row"><button id="bfw">ESP32'ni yangilash</button><button id="brst">ESP32'ni qayta yoqish</button><input type="file" id="ffw" accept=".bin" hidden></div>
+  <p class="soft sm">Yangilash uchun wifi-bridge loyihasidagi .pio/build/esp32cam/firmware.bin faylini tanlang.</p>
+ </div>
+</div></section>
+</main></div>
+
+<dialog id="dlg"><form method="dialog"><h2></h2><p class="soft"></p><label><span></span><input></label><div class="row end"><button type="button" class="ghost" id="dno">Yopish</button><button class="pri" value="ok"></button></div></form></dialog>
+<dialog id="menu"><div></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const $=i=>document.getElementById(i), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const svg=(t,a={},...c)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);e.append(...c);return e};
+const icon=n=>svg("svg",{class:"i","aria-hidden":"true"},svg("use",{href:"#i-"+n}));
+const text=(i,t)=>{const e=typeof i=="string"?$(i):i;if(e.textContent!==t)e.textContent=t};
+const FILES="http://"+location.hostname+":"+(+(location.port||80)+1)+"/api/";
+const isG=n=>/\.(gcode|gco|g)$/i.test(n);
+let S=null,info=null,cwd="/",page="status",store="",step=10,logAt=0,hist=null,misses=0,busyUp=null;
+
+// ---- texts for the device's error messages
+const ERR={"not possible in the current state":"Printer hozirgi holatda bu amalni bajara olmaydi.","login required":"Avval tizimga kiring.","wrong password":"Parol noto'g'ri.","too many attempts":"Bir soniya kutib, qayta urinib ko'ring.","the password must have 6 to 64 characters":"Parol 6 dan 64 tagacha belgi bo'lsin.","the password is already set":"Parol allaqachon yaratilgan. Sahifani yangilang.",
+"a print is running":"Chop etish davom etyapti. Avval uni tugating yoki bekor qiling.","cancel the print first":"Avval chop etishni bekor qiling.","it is being printed":"Bu fayl hozir chop etilyapti.","already exists":"Bu nom band.","the target already exists":"Bu nom band.","not enough storage":"SD kartada joy yetmaydi.","no SD card":"SD karta yo'q.","bad path":"Nomda ruxsat etilmagan belgi bor.","bad file name":"Fayl nomida ruxsat etilmagan belgi bor.",
+"the file is saved, but the print could not start":"Fayl saqlandi, lekin printer chop etishga tayyor emas.","this is not a firmware file for this board":"Bu fayl ESP32-CAM uchun firmware emas. Eski versiya saqlanib qoldi.","write failed":"SD kartaga yozib bo'lmadi.","no such file":"Fayl topilmadi.","no such folder":"Papka topilmadi.","bad presets":"Nomni to'ldiring, soplo 260 °C, stol 115 °C dan oshmasin."};
+const FAULT={"emergency stop":"Favqulodda to'xtatildi.","printer stopped responding":"Printer javob bermay qoldi.","printer restarted during the print":"Printer chop etish paytida qayta yondi.","cannot read the G-code file":"G-code faylni SD kartadan o'qib bo'lmadi.","G-code line is too long":"G-code faylda juda uzun satr bor.","too many serial errors":"Printer bilan aloqada xatolar ko'p. Simlarni tekshiring.","line numbers out of sync":"Printer bilan aloqa buzildi."};
+
+async function api(u,o={}){
+  let r;
+  try{r=await fetch(u,{credentials:"include",signal:AbortSignal.timeout(o.wait||8000),...o})}catch(e){throw Error("Qurilma javob bermadi. WiFi aloqasini tekshiring.")}
+  const j=await r.json().catch(()=>({}));
+  if(r.status==401){gate();throw Error(ERR["login required"])}
+  if(!r.ok)throw Error(ERR[j.error]||j.error||"Xato: "+r.status);
+  return j}
+const post=(p,a={})=>api((p.startsWith("http")?"":"/api/")+p,{method:"POST",body:new URLSearchParams(a)});
+const q=o=>"?"+new URLSearchParams(o);
+let toastT;function toast(t){text("toast",t);$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,4500)}
+async function run(f,ok){try{const r=await f();if(ok)toast(ok);tick(true);return r??true}catch(e){toast(e.message);return false}}
+const lock=async(b,f)=>{b.disabled=true;try{return await f()}finally{b.disabled=false}};
+
+function ask({title,body="",ok,field,value="",danger}){
+  const d=$("dlg"),[h,p]=[d.querySelector("h2"),d.querySelector("p")],l=d.querySelector("label"),i=l.querySelector("input"),b=d.querySelector("[value=ok]");
+  h.textContent=title;p.textContent=body;p.hidden=!body;l.hidden=!field;l.querySelector("span").textContent=field||"";i.value=value;i.required=!!field;b.textContent=ok;
+  b.style.cssText=danger?"background:var(--stop);border-color:var(--stop);color:#fff":"";
+  d.returnValue="";d.showModal();if(field){i.focus();i.setSelectionRange(0,value.lastIndexOf(".")>0?value.lastIndexOf("."):value.length)}
+  return new Promise(r=>d.onclose=()=>r(d.returnValue=="ok"?(field?i.value.trim():true):null))}
+$("dno").onclick=()=>$("dlg").close();
+for(const d of $$("dialog"))d.addEventListener("click",e=>{if(e.target==d)d.close()});
+
+// ---- the printed object: layers fill up with progress
+const LAYERS=20;
+for(const o of $$("svg.obj")){
+  for(let i=0;i<LAYERS;i++){const w=25+15*Math.sin(i/LAYERS*5.2+.5)+(i<2?6:0),y=143-i*6.2;o.append(svg("line",{x1:60-w,x2:60+w,y1:y,y2:y}))}
+  o.append(svg("path",{d:"M52 0h16v7l-5 7h-6l-5-7z"}))}
+function layers(o,p,active){const n=Math.round(p/100*LAYERS);$$("line",o).forEach((l,i)=>l.classList.toggle("on",i<n));
+  o.querySelector("path").style.transform=`translateY(${active?Math.max(0,122-n*6.2):0}px)`}
+
+// ---- login
+function gate(setup){
+  if(!$("gate").hidden&&setup===undefined)return;
+  $("app").hidden=true;$("gate").hidden=false;$("gform").dataset.setup=setup?1:"";
+  $$("dialog[open]").forEach(d=>d.close());
+  text("gt",setup?"Parol yarating":"Printerga kirish");
+  text("gd",setup?"Printerni faqat shu parolni bilganlar boshqara oladi. Kamida 6 belgi.":"Bu qurilma eslab qolinadi, keyingi safar parol so'ralmaydi.");
+  text("gb",setup?"Saqlash va kirish":"Kirish");$("gh").hidden=!!setup;$("gerr").hidden=true;
+  $("gp").autocomplete=setup?"new-password":"current-password";$("gp").minLength=setup?6:0;$("gp").value="";$("gp").focus();
+  layers($("gform").querySelector("svg"),70,true)}
+$("geye").onclick=e=>{const b=e.currentTarget,on=$("gp").type=="password";$("gp").type=on?"text":"password";b.setAttribute("aria-pressed",on)};
+$("gform").onsubmit=async e=>{e.preventDefault();const s=$("gform").dataset.setup;
+  await lock($("gb"),async()=>{try{await post(s?"setup":"login",{password:$("gp").value});$("gp").value="";await enter()}catch(x){text("gerr",x.message);$("gerr").hidden=false}})};
+async function enter(){
+  info=await api("/api/info");
+  $("gate").hidden=true;$("app").hidden=false;drawInfo();
+  if(info.wifi.setup&&!location.hash)location.hash="settings";
+  show();tick(true)}
+async function boot(){
+  try{const s=await api("/api/session");s.login?await enter():gate(s.setup)}
+  catch(e){gate(false);text("gerr",e.message);$("gerr").hidden=false;setTimeout(()=>{if(!$("gp").value&&!$("gate").hidden)boot()},4000)}}
+
+// ---- pages
+function show(){
+  page=["status","files","control","service","settings"].includes(location.hash.slice(1))?location.hash.slice(1):"status";
+  for(const p of $$("main>section"))p.hidden=p.id!="p-"+page;
+  for(const a of $$("nav a"))a.hash=="#"+page?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current");
+  scrollTo(0,0);
+  if(page=="status")history5();if(page=="files")files();if(page=="control")logs();if(page=="service"&&S)draw();if(page=="settings")api("/api/info").then(i=>{info=i;drawInfo()}).catch(()=>{})}
+addEventListener("hashchange",()=>{if(!$("app").hidden)show()});
+
+// ---- status
+const NAMES={offline:"Printer ulanmagan",idle:"Tayyor",printing:"Chop etilmoqda",paused:"Pauzada",fault:"Xato"};
+const dur=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} soat ${m} daq`:m?`${m} daqiqa`:`${s} soniya`};
+let tickT,ticking=false;
+async function tick(now){
+  if(now){clearTimeout(tickT);if(ticking)return}
+  if(document.hidden||$("app").hidden)return;
+  ticking=true;
+  try{S=await api("/api/status",{wait:5000});misses=0;draw()}catch(e){if(++misses>1)draw()}
+  ticking=false;clearTimeout(tickT);tickT=setTimeout(tick,2000)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden){tick(true);if(page=="status")history5()}});
+
+function note(t,bad,label,fn){const n=$("note");n.hidden=!t;if(!t)return;n.className="note"+(bad?" bad":"");text(n.firstElementChild,t);const b=n.lastElementChild;b.hidden=!label;if(label){text(b,label);b.onclick=fn}}
+function draw(){
+  const lost=misses>1,st=lost||!S?"offline":S.state,active=st=="printing"||st=="paused";
+  const heating=st=="printing"&&S.hotend.target>0&&S.hotend.target-S.hotend.current>8&&S.job.progress<5;
+  $("pill").dataset.s=st;text($("pill").lastElementChild,lost?"Aloqa yo'q":heating?"Qizimoqda":NAMES[st]);
+  if(!S)return;
+  if(lost)note("Qurilma bilan aloqa uzildi. Boshlangan chop etish davom etaveradi. Qayta ulanmoqda…",true);
+  else if(st=="fault")note((FAULT[S.error]||S.error)+" Printerni o'chirib yoqing, keyin qayta ulaning.",true,"Qayta ulash",()=>run(()=>post("reset"),"Printerga ulanmoqda"));
+  else if(S.waitingForUser)note("Printer sizni kutyapti. Kerakli ishni bajarib, davom ettiring.",false,"Davom ettirish",()=>run(()=>post("continue")));
+  else if(S.filamentWanted&&page!="service")note("Fayl filamentni almashtirishni so'radi. Printer pauzada.",false,"Almashtirish",()=>location.hash="service");
+  else if(st=="offline")note("Printer javob bermayapti. U yoqilganini va simlarni tekshiring.");
+  else if(info&&info.wifi.setup&&page!="settings")note("Uy WiFi tarmog'i hali sozlanmagan.",false,"Sozlash",()=>location.hash="settings");
+  else note();
+  // job
+  const j=S.job,p=j.progress,done=!!j.path&&!active&&p>=99.99,has=!!j.path;
+  text("js",active?(heating?"Qizimoqda":NAMES[st]):done?"Chop etib bo'lindi":has?"To'xtatilgan":"Navbatda hech narsa yo'q");
+  text("jn",has?j.path.split("/").pop():"Fayl tanlang va chop etishni boshlang");
+  $("jp").hidden=!has;const pt=p>=10||p==0?String(Math.floor(p)):p.toFixed(1);if($("jp").dataset.v!=pt){$("jp").dataset.v=pt;$("jp").replaceChildren(pt.replace(".",","),el("small",{textContent:"%"}))}
+  $("jf").hidden=!has;text("je",dur(j.seconds));$("jl").parentElement.hidden=!active;const left=j.left!=null?j.left:p>2&&j.seconds>120?j.seconds*(100-p)/p:null;
+  text("jl",left==null?"hisoblanmoqda":left<60?"1 daqiqadan kam":dur(left));
+  $("jt").parentElement.hidden=st!="printing"||left==null||heating;if(left!=null){const d=new Date(Date.now()+left*1000);text("jt",(d.toDateString()!=new Date().toDateString()?d.getDate()+"."+String(d.getMonth()+1).padStart(2,"0")+", ":"")+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"))}
+  layers($("p-status").querySelector("svg.obj"),has?p:0,active);
+  document.title=active?Math.floor(p)+"% · Ender-3":"Ender-3";
+  $("bpick").hidden=active;$("bpick").className=has&&!active?"btn":"btn pri";$("bagain").hidden=active||!has;$("bagain").disabled=st!="idle";
+  $("bpause").hidden=st!="printing";$("bresume").hidden=st!="paused";$("bcancel").hidden=!active;
+  // temperatures
+  const off=st=="offline",deg=v=>off?"–":Math.round(v)+" °C",tg=v=>off?"":v>0?"belgilangan "+Math.round(v)+" °C":"o'chiq";
+  text("th",deg(S.hotend.current));text("tht",tg(S.hotend.target));text("tb",deg(S.bed.current));text("tbt",tg(S.bed.target));
+  text("ch",off?"":`hozir ${Math.round(S.hotend.current)} / ${Math.round(S.hotend.target)}`);text("cb",off?"":`hozir ${Math.round(S.bed.current)} / ${Math.round(S.bed.target)}`);
+  // control
+  const idle=st=="idle",m=idle||active;
+  for(const b of $$("[data-j],[data-g]"))b.disabled=!idle;
+  const cold=S.hotend.current<170;for(const b of $$("[data-e]"))b.disabled=!idle||cold;$("cold").hidden=!cold;
+  for(const b of $$("#p-control form button,#pres button,#fan,#spd,[data-b]"))b.disabled=!m;
+  $("baby").hidden=!active;
+  slide("fan",S.fan);slide("spd",S.speed);
+  $("bfil").hidden=st!="paused";service(st);
+  // files
+  $("bej").hidden=S.storage!="sd";
+  if(S.storage!=store){store=S.storage;if(page=="files")files()}
+  for(const b of $$("[data-print]"))b.disabled=!idle;
+  $("ccam").hidden=!S.camera;if(S.camera)camera()}
+function slide(i,v){const e=$(i);if(+(e.dataset.hold||0)<Date.now())e.value=v;text(i+"v",e.value+"%")}
+for(const [i,f] of [["fan",v=>v>0?"M106 S"+Math.round(v*2.55):"M107"],["spd",v=>"M220 S"+v]]){
+  $(i).oninput=e=>{e.target.dataset.hold=Date.now()+6e4;text(i+"v",e.target.value+"%")};
+  $(i).onchange=e=>{const t=e.target;run(()=>post("command",{gcode:f(+t.value)})).then(()=>t.dataset.hold=Date.now()+3000)}}
+let camBusy=false;
+async function camera(){if(camBusy||page!="status"||!$("camon").checked)return;camBusy=true;
+  try{const r=await fetch("/api/camera.jpg",{signal:AbortSignal.timeout(5000)});if(r.ok){const u=$("cam").src;$("cam").src=URL.createObjectURL(await r.blob());if(u)URL.revokeObjectURL(u)}}catch(e){}camBusy=false}
+
+$("stop").onclick=()=>run(()=>post("estop"),"To'xtatish buyrug'i yuborildi");
+$("bpause").onclick=()=>run(()=>post("pause"),"Pauza qilindi");
+$("bresume").onclick=()=>run(()=>post("resume"),"Davom etmoqda");
+$("bcancel").onclick=async()=>{if(await ask({title:"Chop etish bekor qilinsinmi?",body:"Isitgichlar o'chadi, soplo ko'tariladi va stol oldinga chiqadi. Bu modelni keyin davom ettirib bo'lmaydi.",ok:"Bekor qilish",danger:true}))run(()=>post("cancel"),"Bekor qilindi")};
+$("bagain").onclick=()=>print(S.job.path);
+async function print(p){if(await ask({title:"Chop etilsinmi?",body:p.split("/").pop()+". Stol bo'sh va toza ekanini tekshiring.",ok:"Chop etish"})&&await run(()=>post("print",{path:p}),"Chop etish boshlandi"))location.hash="status"}
+
+// ---- temperature chart
+let histT;
+async function history5(){clearTimeout(histT);if(page!="status"||document.hidden||$("app").hidden)return;
+  try{hist=await api("/api/history");chart()}catch(e){}
+  clearTimeout(histT);histT=setTimeout(history5,5000)}
+let geo=null;
+function chart(){
+  const box=$("chart"),s=box.firstElementChild,W=box.clientWidth,H=210,L=34,R=48,T=12,B=24;if(!W||!hist)return;
+  const d=hist.samples.map(r=>r.map(v=>v/10)),n=180,top=Math.max(100,Math.ceil((Math.max(0,...d.flat())+10)/50)*50);
+  const x=i=>L+(W-L-R)*(n-d.length+i)/(n-1),y=v=>T+(H-T-B)*(1-v/top);
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.replaceChildren();
+  for(let v=0;v<=top;v+=top>150?100:50)s.append(svg("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--line)"}),svg("text",{x:L-6,y:y(v)+4,"text-anchor":"end"},String(v)));
+  for(const m of W<340?[15,0]:[15,10,5,0])s.append(svg("text",{x:L+(W-L-R)*(1-m/15),y:H-5,"text-anchor":m==15?"start":m?"middle":"end"},m?`−${m} daq`:"hozir"));
+  geo={d,x,L,R,W,n};if(!d.length)return;
+  const path=(k,on)=>{let o="",pen=false;d.forEach((r,i)=>{if(on&&!r[k]){pen=false;return}o+=(pen?"L":"M")+x(i).toFixed(1)+" "+y(r[k]).toFixed(1);pen=true});return o};
+  for(const [k,c] of [[2,"--s1"],[0,"--s2"]]){
+    s.append(svg("path",{d:path(k+1,true),fill:"none",stroke:`var(${c})`,"stroke-width":1.5,"stroke-dasharray":"3 5",opacity:.8}),
+             svg("path",{d:path(k),fill:"none",stroke:`var(${c})`,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}))}
+  const e=d[d.length-1];let a=y(e[0]),b=y(e[2]);if(Math.abs(a-b)<15){const m=(a+b)/2,up=e[0]>=e[2]?-1:1;a=m+up*7.5;b=m-up*7.5}
+  const sh=Math.max(0,Math.max(a,b)-(H-B));
+  s.append(svg("text",{x:W-R+7,y:a+4-sh},"Soplo"),svg("text",{x:W-R+7,y:b+4-sh},"Stol"),svg("line",{id:"hair",y1:T,y2:H-B,stroke:"var(--soft)",visibility:"hidden"}));
+  if($("tdet").open)table()}
+function ago(i){const s=(geo.d.length-1-i)*hist.step;return s<5?"hozir":s<60?s+" s oldin":Math.floor(s/60)+" daq "+(s%60?s%60+" s ":"")+"oldin"}
+function table(){if(!geo)return;const r=[];for(let i=geo.d.length-1;i>=0;i-=12)r.push(el("tr",{},...[ago(i),geo.d[i][0].toFixed(0)+" °C",geo.d[i][2].toFixed(0)+" °C"].map(t=>el("td",{textContent:t}))));$("tbl").replaceChildren(...r)}
+$("tdet").ontoggle=table;
+$("chart").onpointermove=e=>{if(!geo||!geo.d.length)return;const b=$("chart").getBoundingClientRect(),px=e.clientX-b.left,{d,x,n,L,R,W}=geo;
+  const i=Math.min(d.length-1,Math.max(0,Math.round((px-L)/(W-L-R)*(n-1))-(n-d.length))),t=$("tip"),h=$("hair");
+  h.setAttribute("x1",x(i));h.setAttribute("x2",x(i));h.setAttribute("visibility","visible");
+  t.replaceChildren(ago(i),el("br"),"Soplo "+d[i][0].toFixed(1).replace(".",",")+" °C",el("br"),"Stol "+d[i][2].toFixed(1).replace(".",",")+" °C");t.hidden=false;
+  t.style.left=Math.min(W-t.offsetWidth,Math.max(0,x(i)+(x(i)>W/2?-t.offsetWidth-10:10)))+"px"};
+$("chart").onpointerleave=()=>{$("tip").hidden=true;$("hair")?.setAttribute("visibility","hidden")};
+addEventListener("resize",()=>{if(page=="status")chart()});
+
+// ---- files
+const join=n=>(cwd=="/"?"":cwd)+"/"+n,size=b=>b<1048576?Math.ceil(b/1024)+" KB":b<1073741824?(b/1048576).toFixed(1).replace(".",",")+" MB":(b/1073741824).toFixed(1).replace(".",",")+" GB";
+async function files(){
+  const none=S&&(S.storage=="none"||S.storage=="ejected");
+  $("fbody").hidden=none;$("fempty").hidden=!none;text("free","");
+  const parts=cwd.split("/").filter(Boolean);
+  $("crumb").replaceChildren(...["SD karta",...parts].flatMap((n,i)=>[...(i?["/"]:[]),el("button",{className:"ghost",textContent:n,onclick:()=>{cwd="/"+parts.slice(0,i).join("/");files()}})]));
+  if(none){cwd="/";text("fempty",S.storage=="ejected"?"Kartani olishingiz mumkin. Qayta qo'yganingizda fayllar o'zi chiqadi.":"SD karta topilmadi. Kartani ESP32-CAM'ga qo'ying, u o'zi aniqlanadi.");return}
+  let j;const at=cwd;try{j=await api(FILES+"files"+q({path:cwd}),{wait:15000})}catch(e){if(cwd!="/"&&e.message==ERR["no such folder"]){cwd="/";return files()}toast(e.message);return}
+  if(at!=cwd)return;
+  text("free","Bo'sh joy: "+size(j.free));
+  j.files.sort((a,b)=>b.dir-a.dir||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  $("list").replaceChildren(...j.files.map(f=>{const p=join(f.name),g=!f.dir&&isG(f.name);
+    return el("li",{},icon(f.dir?"files":"file"),
+      f.dir?el("button",{className:"fn",textContent:f.name,onclick:()=>{cwd=p;files()}}):el("p",{className:"fn"},f.name,el("small",{textContent:size(f.size)})),
+      ...(g?[(()=>{const b=el("button",{className:"sq",ariaLabel:f.name+" faylini chop etish",title:"Chop etish",onclick:()=>print(p),disabled:!S||S.state!="idle"},icon("play"));b.dataset.print=1;return b})()]:[]),
+      el("button",{className:"ghost sq",ariaLabel:f.name+" uchun amallar",onclick:()=>menu(f,p)},icon("more")))}));
+  if(!j.files.length)$("list").append(el("li",{className:"empty",textContent:"Papka bo'sh. Slicer'dan chiqqan G-code faylni yuklang."}))}
+function menu(f,p){const m=$("menu"),b=(t,fn,c="ghost")=>el("button",{className:c,textContent:t,onclick:()=>{m.close();fn()}});
+  m.firstElementChild.replaceChildren(el("h2",{textContent:f.name,style:"overflow-wrap:anywhere;padding:0 1rem .5rem"}),
+    ...(f.dir?[]:[b("Yuklab olish",()=>{el("a",{href:FILES+"download"+q({path:p}),download:f.name}).click()})]),
+    b("Nomini o'zgartirish",async()=>{const n=await ask({title:"Nomini o'zgartirish",field:"Yangi nom",value:f.name,ok:"Saqlash"});if(n&&n!=f.name&&await run(()=>n.includes("/")?Promise.reject(Error(ERR["bad path"])):post(FILES+"move",{from:p,to:join(n)}),"Nom o'zgardi"))files()}),
+    b("O'chirish",async()=>{if(await ask({title:"O'chirilsinmi?",body:f.name+(f.dir?" papkasi ichidagi hamma narsa bilan o'chadi.":" qaytarib bo'lmaydigan qilib o'chiriladi."),ok:"O'chirish",danger:true})&&await run(()=>api(FILES+"files"+q({path:p}),{method:"DELETE",wait:60000}),"O'chirildi"))files()},"ghost dng"));
+  m.showModal()}
+$("bmk").onclick=async()=>{const n=await ask({title:"Yangi papka",field:"Papka nomi",ok:"Yaratish"});if(n&&await run(()=>n.includes("/")?Promise.reject(Error(ERR["bad path"])):post(FILES+"mkdir",{path:join(n)}),"Papka yaratildi"))files()};
+$("bej").onclick=()=>run(()=>post(FILES+"eject"),"Kartani olishingiz mumkin");
+$("bup").onclick=()=>$("fin").click();
+$("fin").onchange=e=>{const l=[...e.target.files];e.target.value="";upload(l)};
+function send(url,file,label,done){return new Promise((res,rej)=>{
+  const x=new XMLHttpRequest(),d=new FormData();d.append("file",file);busyUp=x;x.open("POST",url);x.withCredentials=true;
+  x.upload.onprogress=e=>label(e.loaded/e.total);
+  x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status==401)gate();x.status<300?res(j):rej(Error(ERR[j.error]||j.error||"Xato: "+x.status))};
+  x.onerror=()=>rej(Error("Yuborish uzildi. Qayta urinib ko'ring."));x.onabort=()=>rej(Error("To'xtatildi"));x.send(d)}).finally(()=>busyUp=null)}
+async function upload(l){
+  if(busyUp)return toast("Avvalgi yuklash tugashini kuting.");
+  if(!l.length)return;$("upl").hidden=false;const bar=$("upl").querySelector("i"),dir=cwd;let last=null;
+  try{for(const [i,f] of l.entries()){
+    const pre=l.length>1?`${i+1}/${l.length} · `:"";
+    const lab=p=>{bar.style.width=p*100+"%";text("un",pre+f.name+" · "+Math.floor(p*100)+"%")};lab(0);
+    last=await send(FILES+"files"+q({path:dir}),f,lab)}
+    toast("Yuklandi");files();
+    if(l.length==1&&isG(l[0].name)&&S&&S.state=="idle")print(last.path)}
+  catch(e){toast(e.message);files()}
+  $("upl").hidden=true}
+$("ux").onclick=()=>busyUp&&busyUp.abort();
+addEventListener("beforeunload",e=>{if(busyUp)e.preventDefault()});
+for(const t of ["dragover","dragleave","drop"])$("p-files").addEventListener(t,e=>{e.preventDefault();$("drop").classList.toggle("over",t=="dragover");if(t=="drop"&&!$("fbody").hidden)upload([...e.dataTransfer.files])});
+
+// ---- control
+function seg(i,opts,get,set){const d=()=>$(i).replaceChildren(...opts.map(([v,t])=>{const b=el("button",{type:"button",textContent:t,onclick:()=>{set(v);d()}});b.setAttribute("aria-pressed",v==get());return b}));d()}
+seg("steps",[[.1,"0,1"],[1,"1"],[10,"10"],[50,"50 mm"]],()=>step,v=>step=v);
+const cmd=(g,ok)=>run(()=>post("command",{gcode:g}),ok).then(r=>{logs();return r});
+for(const b of $$("[data-j]"))b.onclick=()=>run(()=>post("jog",{[b.dataset.j[0]]:+b.dataset.j.slice(1)*step}));
+for(const b of $$("[data-g]"))b.onclick=()=>cmd(b.dataset.g);
+for(const b of $$("[data-e]"))b.onclick=()=>run(()=>post("jog",{e:b.dataset.e*10}));
+for(const b of $$("[data-b]"))b.onclick=()=>cmd("M290 Z"+b.dataset.b);
+const heat=(t,v)=>cmd((t=="hotend"?"M104 S":"M140 S")+v);
+for(const f of $$("[data-t]"))f.onsubmit=async e=>{e.preventDefault();const i=f.querySelector("input"),v=+i.value;if(await heat(f.dataset.t,v)){toast(v?`${f.dataset.t=="hotend"?"Soplo":"Stol"}: ${v} °C`:"Isitgich o'chirildi");i.value=""}};
+function presets(){const both=async(h,b,t)=>{if(await heat("bed",b)&&await heat("hotend",h))toast(t)};
+  $("pres").replaceChildren(...info.presets.map(p=>el("button",{textContent:p.name,title:`Soplo ${p.hotend} °C, stol ${p.bed} °C`,onclick:()=>both(p.hotend,p.bed,`${p.name}: soplo ${p.hotend} °C, stol ${p.bed} °C`)})),el("button",{textContent:"Sovitish",onclick:()=>both(0,0,"Isitgichlar o'chirildi")}))}
+let logT;
+async function logs(){clearTimeout(logT);if(page!="control"||document.hidden||$("app").hidden)return;
+  try{const j=await api("/api/log"+q({after:logAt})),l=$("log");if(j.next<logAt)l.textContent="";logAt=j.next;
+    if(j.lines.length){const end=l.scrollHeight-l.scrollTop-l.clientHeight<30;l.textContent=(l.textContent+j.lines.join("\n")+"\n").split("\n").slice(-300).join("\n");if(end)l.scrollTop=l.scrollHeight}}catch(e){}
+  clearTimeout(logT);logT=setTimeout(logs,1500)}
+document.addEventListener("visibilitychange",()=>logs());
+$("gform2").onsubmit=async e=>{e.preventDefault();if(await cmd($("gc").value.trim()))$("gc").value=""};
+
+// ---- service: bed levelling and filament
+const ROWS=["old","o'rta","orqa"],COLS=["chap","markaz","o'ng"];let lvl=null,low=false,mat=null;
+const pname=(x,y)=>x==1&&y==1?"markaz":ROWS[y]+" "+(x==1?"o'rta":COLS[x]);
+async function point(x,y){
+  if(!S)return;
+  if(!S.levelReady&&!await ask({title:"Stol bo'shmi?",body:"Printer bosh nuqtaga qaytadi va soplo stolgacha tushadi. Stol ustida model yoki boshqa narsa qolmasin.",ok:"Boshlash"}))return;
+  if(await run(()=>post("level",{x,y,low:low?1:0}))){lvl=[x,y];S.busy=S.levelReady=true;draw()}}
+for(const y of [2,1,0])for(const x of [0,1,2]){const b=el("button",{textContent:(2-y)*3+x+1,title:pname(x,y),ariaLabel:`${(2-y)*3+x+1}-nuqta: ${pname(x,y)}`,onclick:()=>point(x,y)});b.dataset.p=x+","+y;$("bed").append(b)}
+seg("lowseg",[[false,"Tepada, 5 mm"],[true,"Qog'oz, Z0"]],()=>low,v=>{low=v;if(lvl&&S&&S.levelReady&&!S.busy)point(...lvl)});
+$("ldone").onclick=()=>run(()=>post("level/done"),"Kalibrovka tugadi").then(r=>{if(r)lvl=null});
+$("fz").onclick=()=>run(()=>post("jog",{z:50}));
+$("fpb").onclick=()=>$("bpause").onclick();$("fres").onclick=async()=>{if(await run(()=>post("resume"),"Davom etmoqda"))location.hash="status"};
+$("fcool").onclick=()=>cmd("M104 S0","Soplo isitgichi o'chirildi");
+$("fstop").onclick=()=>run(()=>post("filament",{action:"stop"}),"To'xtatildi");
+for(const b of $$("[data-f]"))b.onclick=async()=>{if(S&&mat!=null&&await run(()=>post("filament",{action:b.dataset.f,temp:mat}))){S.busy=true;draw()}};
+function service(st){
+  if(page!="service"||!info)return;
+  const idle=st=="idle",paused=st=="paused",ok=idle||paused,busy=!!S.busy;
+  if(!S.levelReady&&!busy)lvl=null;
+  for(const b of $$("#bed button")){b.disabled=!idle||busy;b.setAttribute("aria-pressed",!!lvl&&b.dataset.p==lvl.join())}
+  for(const b of $$("#lowseg button"))b.disabled=!idle||busy;
+  $("ldone").disabled=!idle||busy||!S.levelReady;
+  text("lst",!idle?"Kalibrovka faqat printer bo'sh turganda ishlaydi.":lvl?(busy?"Bormoqda: ":"Soplo shu yerda: ")+pname(...lvl)+` (X${[30,"117,5",205][lvl[0]]} Y${[30,"117,5",205][lvl[1]]})`:"Nuqta tanlanmagan");
+  text("lhint",low?"Soplo ostiga oddiy qog'oz qo'ying. Qog'oz yengil ishqalanib siljiguncha stol vintini burang. Burchaklarni ikki marta aylanib chiqing.":"Vintni sozlash uchun \"Qog'oz, Z0\" ni tanlang: soplo stolgacha tushadi.");
+  const opts=[...(paused?[[0,"Shu modelniki"]]:[]),...info.presets.map(p=>[p.hotend,p.name])],key=JSON.stringify(opts);
+  if($("fmat").dataset.k!=key){$("fmat").dataset.k=key;mat=opts[0][0];seg("fmat",opts,()=>mat,v=>mat=v)}
+  $("fpause").hidden=st!="printing";$("fup").hidden=paused;$("fz").disabled=!idle||busy;
+  for(const b of $$("[data-f]"))b.disabled=!ok||busy;
+  $("fstop").disabled=!ok||!busy;$("fcool").hidden=paused;$("fcool").disabled=!idle||busy||!S.hotend.target;$("fres").hidden=!paused;$("fres").disabled=busy;
+  const h=S.hotend;text("fst",!ok?"":busy&&h.target-h.current>4?`Soplo qizimoqda: ${Math.round(h.current)} / ${Math.round(h.target)} °C`:busy?"Printer ishlayapti, kuting…":h.target?`Tayyor. Soplo ${Math.round(h.current)} °C, issiq, tegmang.`:"Tayyor. Bosganingizda soplo o'zi qiziydi.")}
+
+// ---- settings
+function drawInfo(){
+  const w=info.wifi;text("wnow",w.setup?"Hozir printerning o'z tarmog'i ishlayapti. Uy WiFi'sini tanlang.":`Ulangan: ${w.ssid}, manzil ${w.ip}`);
+  text("oct",w.ip+":81");
+  $("inf").replaceChildren(...[["Versiya",info.version],["Ishlayapti",dur(info.uptime)],["Bo'sh xotira",size(info.heap)]].map(([a,b])=>el("div",{},el("dt",{textContent:a}),el("dd",{textContent:b}))));
+  if(!$("prow").contains(document.activeElement))$("prow").replaceChildren(...info.presets.map((p,i)=>el("div",{className:"preset"},
+    el("input",{value:p.name,maxLength:16,required:true,ariaLabel:`${i+1}-plastik nomi`}),el("input",{type:"number",min:0,max:260,value:p.hotend,required:true,ariaLabel:p.name+" soplo harorati"}),el("input",{type:"number",min:0,max:115,value:p.bed,required:true,ariaLabel:p.name+" stol harorati"}))));
+  presets()}
+$("pform").onsubmit=async e=>{e.preventDefault();const p=$$("#prow>div").map(r=>{const [n,h,b]=$$("input",r);return{name:n.value.trim(),hotend:+h.value,bed:+b.value}});
+  if(await run(()=>post("presets",{presets:JSON.stringify(p)}),"Saqlandi")){info.presets=p;presets()}};
+$("bscan").onclick=e=>lock(e.currentTarget,async()=>{text("bscan","Qidirilmoqda…");
+  try{let j;for(let i=0;i<12;i++){try{j=await api("/api/wifi/scan")}catch(x){if(i>10||x.message==ERR["a print is running"])throw x}if(j&&!j.scanning)break;await new Promise(r=>setTimeout(r,1200))}
+    const best=new Map();for(const n of (j&&j.networks||[]).sort((a,b)=>b.rssi-a.rssi))if(n.ssid&&!best.has(n.ssid))best.set(n.ssid,n);
+    $("nets").replaceChildren(...[...best.values()].map(n=>el("button",{className:"net",type:"button",onclick:()=>{$("ss").value=n.ssid;$("pw").value="";$("pw").focus()}},n.ssid,el("span",{className:"soft sm",textContent:n.rssi>-60?"kuchli":n.rssi>-75?"o'rtacha":"kuchsiz"}))));
+    if(!best.size)toast("Tarmoq topilmadi. Qayta qidiring yoki nomini yozing.")}catch(x){toast(x.message)}text("bscan","Tarmoqlarni qidirish")});
+$("wform").onsubmit=async e=>{e.preventDefault();const s=$("ss").value;
+  if(await ask({title:s+" tarmog'iga ulansinmi?",body:"ESP32 qayta yonadi. Telefon yoki kompyuteringizni ham shu tarmoqqa ulab, http://ender3.local/ ni oching. Ulana olmasa, Ender3-Setup tarmog'i qayta paydo bo'ladi.",ok:"Ulanish"}))run(()=>post("wifi",{ssid:s,password:$("pw").value}),"Saqlandi. ESP32 qayta yonmoqda")};
+$("aform").onsubmit=async e=>{e.preventDefault();if(await run(()=>post("password",{old:$("po").value,password:$("pn").value}),"Parol almashtirildi"))e.target.reset()};
+$("bout").onclick=async()=>{if(await run(()=>post("logout")))gate(false)};
+$("brst").onclick=async()=>{if(await ask({title:"ESP32 qayta yoqilsinmi?",body:"Sahifa 10-20 soniyadan keyin qayta ulanadi.",ok:"Qayta yoqish"}))run(()=>post("restart"),"Qayta yonmoqda")};
+$("bfw").onclick=()=>$("ffw").click();
+$("ffw").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||busyUp)return;
+  if(!await ask({title:"ESP32 yangilansinmi?",body:f.name+", "+size(f.size)+". Tugaguncha quvvatni o'chirmang.",ok:"Yangilash"}))return;
+  await lock($("bfw"),async()=>{try{await send("/api/update",f,p=>text("bfw",p<1?`Yuborilmoqda ${Math.floor(p*100)}%`:"Yozilmoqda…"));toast("Yangilandi. ESP32 qayta yonmoqda, sahifa o'zi yangilanadi.");setTimeout(()=>location.reload(),20000)}catch(x){toast(x.message)}text("bfw","ESP32'ni yangilash")})};
+const sys=matchMedia("(prefers-color-scheme:dark)");let theme="auto";try{theme=localStorage.theme||"auto"}catch(e){}
+function paint(){const d=theme=="dark"||theme=="auto"&&sys.matches;document.documentElement.dataset.theme=d?"dark":"light";document.querySelector("[name=theme-color]").content=d?"#0f1415":"#eaeeee"}
+sys.onchange=paint;paint();
+seg("theme",[["auto","Avto"],["light","Yorug'"],["dark","Tungi"]],()=>theme,v=>{theme=v;try{localStorage.theme=v}catch(e){}paint()});
+boot();
+</script>
+</body>
+</html>

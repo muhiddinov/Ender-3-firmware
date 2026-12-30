@@ -1,0 +1,9 @@
+[submodule "Custom-firmware/printer-marlin"]
+	path = Custom-firmware/printer-marlin
+	url = https://github.com/MarlinFirmware/Marlin.git
+	shallow = true
+	ignore = dirty
+[submodule "Ender-3"]
+	path = Ender-3
+	url = https://github.com/Creality3DPrinting/Ender-3.git
+	shallow = true

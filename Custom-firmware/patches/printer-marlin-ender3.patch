@@ -1,0 +1,583 @@
+diff --git a/Marlin/Configuration.h b/Marlin/Configuration.h
+index be1026b..4e98284 100644
+--- a/Marlin/Configuration.h
++++ b/Marlin/Configuration.h
+@@ -21,6 +21,8 @@
+  */
+ #pragma once
+ 
++#define CONFIG_EXAMPLES_DIR "Creality/Ender-3/CrealityV1"
++
+ /**
+  * Configuration.h
+  *
+@@ -61,14 +63,19 @@
+ // @section info
+ 
+ // Author info of this build printed to the host during boot and M115
+-#define STRING_CONFIG_H_AUTHOR "(MarlinFirmware)" // Original author or contributor.
++#define STRING_CONFIG_H_AUTHOR "(thisiskeithb, Ender-3)" // Original author or contributor.
+ //#define CUSTOM_VERSION_FILE Version.h // Path from the root directory (no quotes)
+ 
+ // @section machine
+ 
+ // Choose the name from boards.h that matches your setup
+ #ifndef MOTHERBOARD
+-  #define MOTHERBOARD BOARD_RAMPS_14_EFB
++  // ENDER3_BOARD_V422 is set by [env:ender3_v422] in ini/ender3.ini
++  #ifdef ENDER3_BOARD_V422
++    #define MOTHERBOARD BOARD_CREALITY_V422   // STM32F103RE
++  #else
++    #define MOTHERBOARD BOARD_MELZI_CREALITY  // Creality3D V1.1.2, ATmega1284P
++  #endif
+ #endif
+ 
+ // @section serial
+@@ -83,7 +90,11 @@
+  *
+  * :[-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  */
+-#define SERIAL_PORT 0
++#ifdef ENDER3_BOARD_V422
++  #define SERIAL_PORT 1   // USB
++#else
++  #define SERIAL_PORT 0   // USB
++#endif
+ 
+ /**
+  * Serial Port Baud Rate
+@@ -96,7 +107,7 @@
+  *
+  * :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000]
+  */
+-#define BAUDRATE 250000
++#define BAUDRATE 115200
+ 
+ //#define BAUD_RATE_GCODE     // Enable G-code M575 to set the baud rate
+ 
+@@ -106,8 +117,13 @@
+  * ESP3D_WIFISUPPORT requires a serial port set to -3, which carries G-code from ESP3D to Marlin.
+  * :[-3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  */
+-//#define SERIAL_PORT_2 -1
+-//#define BAUDRATE_2 250000   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
++// ESP32-S3 WiFi bridge on the EXP1 (display) connector
++#ifdef ENDER3_BOARD_V422
++  #define SERIAL_PORT_2 3 // USART3: PB10 = TX, PB11 = RX
++#else
++  #define SERIAL_PORT_2 1 // UART1: D11/PD3 = TX, D10/PD2 = RX (were the encoder pins)
++#endif
++#define BAUDRATE_2 250000   // :[2400, 9600, 19200, 38400, 57600, 115200, 250000, 500000, 1000000] Enable to override BAUDRATE
+ 
+ /**
+  * Select a third serial port on the board to use for communication with the host.
+@@ -144,7 +160,7 @@
+ //#define BLUETOOTH
+ 
+ // Name displayed in the LCD "Ready" message and Info menu
+-//#define CUSTOM_MACHINE_NAME "3D Printer"
++#define CUSTOM_MACHINE_NAME "Ender-3"
+ //#define CONFIGURABLE_MACHINE_NAME // Add G-code M550 to set/report the machine name
+ 
+ // Printer's unique ID, used by some programs to differentiate between machines.
+@@ -168,9 +184,15 @@
+  *          TMC5130, TMC5130_STANDALONE, TMC5160, TMC5160_STANDALONE
+  * :['A4988', 'A5984', 'DRV8825', 'LV8729', 'TB6560', 'TB6600', 'TMC2100', 'TMC2130', 'TMC2130_STANDALONE', 'TMC2160', 'TMC2160_STANDALONE', 'TMC2208', 'TMC2208_STANDALONE', 'TMC2209', 'TMC2209_STANDALONE', 'TMC2240', 'TMC2660', 'TMC2660_STANDALONE', 'TMC5130', 'TMC5130_STANDALONE', 'TMC5160', 'TMC5160_STANDALONE']
+  */
+-#define X_DRIVER_TYPE  A4988
+-#define Y_DRIVER_TYPE  A4988
+-#define Z_DRIVER_TYPE  A4988
++// The letter on the V4.2.2 SD slot is "H" (TMC2225), which Marlin treats as TMC2208
++#ifdef ENDER3_BOARD_V422
++  #define ENDER3_DRIVER TMC2208_STANDALONE
++#else
++  #define ENDER3_DRIVER A4988
++#endif
++#define X_DRIVER_TYPE  ENDER3_DRIVER
++#define Y_DRIVER_TYPE  ENDER3_DRIVER
++#define Z_DRIVER_TYPE  ENDER3_DRIVER
+ //#define X2_DRIVER_TYPE A4988
+ //#define Y2_DRIVER_TYPE A4988
+ //#define Z2_DRIVER_TYPE A4988
+@@ -182,7 +204,7 @@
+ //#define U_DRIVER_TYPE  A4988
+ //#define V_DRIVER_TYPE  A4988
+ //#define W_DRIVER_TYPE  A4988
+-#define E0_DRIVER_TYPE A4988
++#define E0_DRIVER_TYPE ENDER3_DRIVER
+ //#define E1_DRIVER_TYPE A4988
+ //#define E2_DRIVER_TYPE A4988
+ //#define E3_DRIVER_TYPE A4988
+@@ -704,7 +726,7 @@
+ #define HEATER_5_MAXTEMP 275
+ #define HEATER_6_MAXTEMP 275
+ #define HEATER_7_MAXTEMP 275
+-#define BED_MAXTEMP      150
++#define BED_MAXTEMP      125
+ #define CHAMBER_MAXTEMP  60
+ 
+ /**
+@@ -743,16 +765,17 @@
+   //#define PID_PARAMS_PER_HOTEND // Use separate PID parameters for each extruder (useful for mismatched extruders)
+                                   // Set/get with G-code: M301 E[extruder number, 0-2]
+ 
++  // Creality Ender-3
+   #if ENABLED(PID_PARAMS_PER_HOTEND)
+     // Specify up to one value per hotend here, according to your setup.
+     // If there are fewer values, the last one applies to the remaining hotends.
+-    #define DEFAULT_KP_LIST {  22.20,  22.20 }
+-    #define DEFAULT_KI_LIST {   1.08,   1.08 }
+-    #define DEFAULT_KD_LIST { 114.00, 114.00 }
++    #define DEFAULT_KP_LIST {  21.73,  21.73 }
++    #define DEFAULT_KI_LIST {   1.54,   1.54 }
++    #define DEFAULT_KD_LIST {  76.55,  76.55 }
+   #else
+-    #define DEFAULT_KP  22.20
+-    #define DEFAULT_KI   1.08
+-    #define DEFAULT_KD 114.00
++    #define DEFAULT_KP  21.73
++    #define DEFAULT_KI   1.54
++    #define DEFAULT_KD  76.55
+   #endif
+ #else
+   #define BANG_MAX 255    // Limit hotend current while in bang-bang mode; 255=full current
+@@ -949,8 +972,8 @@
+   #define PID_FUNCTIONAL_RANGE 20 // If the temperature difference between the target temperature and the actual temperature
+                                   // is more than PID_FUNCTIONAL_RANGE then the PID will be shut off and the heater will be set to min/max.
+ 
+-  //#define PID_EDIT_MENU         // Add PID editing to the "Advanced Settings" menu. (~700 bytes of flash)
+-  //#define PID_AUTOTUNE_MENU     // Add PID auto-tuning to the "Advanced Settings" menu. (~250 bytes of flash)
++  #define PID_EDIT_MENU           // Add PID editing to the "Advanced Settings" menu. (~700 bytes of flash)
++  #define PID_AUTOTUNE_MENU       // Add PID auto-tuning to the "Advanced Settings" menu. (~250 bytes of flash)
+ #endif
+ 
+ // @section safety
+@@ -1392,7 +1415,7 @@
+  * Override with M92 (when enabled below)
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 500 }
++#define DEFAULT_AXIS_STEPS_PER_UNIT   { 80, 80, 400, 93 }
+ 
+ /**
+  * Enable support for M92. Disable to save at least ~530 bytes of flash.
+@@ -1404,7 +1427,7 @@
+  * Override with M203
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_MAX_FEEDRATE          { 300, 300, 5, 25 }
++#define DEFAULT_MAX_FEEDRATE          { 500, 500, 5, 25 }
+ 
+ //#define LIMITED_MAX_FR_EDITING        // Limit edit via M203 or LCD to DEFAULT_MAX_FEEDRATE * 2
+ #if ENABLED(LIMITED_MAX_FR_EDITING)
+@@ -1417,7 +1440,7 @@
+  * Override with M201
+  *                                      X, Y, Z [, I [, J [, K...]]], E0 [, E1[, E2...]]
+  */
+-#define DEFAULT_MAX_ACCELERATION      { 3000, 3000, 100, 10000 }
++#define DEFAULT_MAX_ACCELERATION      { 500, 500, 100, 5000 }
+ 
+ //#define LIMITED_MAX_ACCEL_EDITING     // Limit edit via M201 or LCD to DEFAULT_MAX_ACCELERATION * 2
+ #if ENABLED(LIMITED_MAX_ACCEL_EDITING)
+@@ -1432,9 +1455,9 @@
+  *   M204 R    Retract Acceleration
+  *   M204 T    Travel Acceleration
+  */
+-#define DEFAULT_ACCELERATION          3000    // X, Y, Z and E acceleration for printing moves
+-#define DEFAULT_RETRACT_ACCELERATION  3000    // E acceleration for retracts
+-#define DEFAULT_TRAVEL_ACCELERATION   3000    // X, Y, Z acceleration for travel (non printing) moves
++#define DEFAULT_ACCELERATION           500    // X, Y, Z and E acceleration for printing moves
++#define DEFAULT_RETRACT_ACCELERATION   500    // E acceleration for retracts
++#define DEFAULT_TRAVEL_ACCELERATION    500    // X, Y, Z acceleration for travel (non printing) moves
+ 
+ /**
+  * Default Jerk limits (mm/s)
+@@ -1473,7 +1496,7 @@
+  *   https://blog.kyneticcnc.com/2018/10/computing-junction-deviation-for-marlin.html
+  */
+ #if DISABLED(CLASSIC_JERK)
+-  #define JUNCTION_DEVIATION_MM 0.013 // (mm) Distance from real junction edge
++  #define JUNCTION_DEVIATION_MM 0.08  // (mm) Distance from real junction edge
+   #define JD_HANDLE_SMALL_SEGMENTS    // Use curvature estimation instead of just the junction angle
+                                       // for small segments (< 1mm) with large junction angles (> 135°).
+ #endif
+@@ -1486,7 +1509,9 @@
+  *
+  * See https://github.com/synthetos/TinyG/wiki/Jerk-Controlled-Motion-Explained
+  */
+-//#define S_CURVE_ACCELERATION
++#ifdef ENDER3_BOARD_V422
++  #define S_CURVE_ACCELERATION
++#endif
+ #if ENABLED(S_CURVE_ACCELERATION)
+   // Define to use 4th instead of 6th order motion curve
+   //#define S_CURVE_FACTOR 0.25    // Initial and final acceleration factor, ideally 0.1 to 0.4.
+@@ -1929,14 +1954,20 @@
+ // @section extruder
+ 
+ //#define DISABLE_E               // Disable the extruder when not stepping
+-#define DISABLE_OTHER_EXTRUDERS   // Keep only the active extruder enabled
++//#define DISABLE_OTHER_EXTRUDERS // Keep only the active extruder enabled
+ 
+ // @section stepper drivers
+ 
+ // Invert the stepper direction. Change (or reverse the motor connector) if an axis goes the wrong way.
+-#define INVERT_X_DIR false
+-#define INVERT_Y_DIR true
+-#define INVERT_Z_DIR false
++#ifdef ENDER3_BOARD_V422
++  #define INVERT_X_DIR false
++  #define INVERT_Y_DIR false
++  #define INVERT_Z_DIR true
++#else
++  #define INVERT_X_DIR true
++  #define INVERT_Y_DIR true
++  #define INVERT_Z_DIR false
++#endif
+ //#define INVERT_I_DIR false
+ //#define INVERT_J_DIR false
+ //#define INVERT_K_DIR false
+@@ -1945,7 +1976,11 @@
+ //#define INVERT_W_DIR false
+ 
+ // For direct drive extruder v9 set to true, for geared extruder set to false.
+-#define INVERT_E0_DIR false
++#ifdef ENDER3_BOARD_V422
++  #define INVERT_E0_DIR false
++#else
++  #define INVERT_E0_DIR true
++#endif
+ #define INVERT_E1_DIR false
+ #define INVERT_E2_DIR false
+ #define INVERT_E3_DIR false
+@@ -2004,8 +2039,8 @@
+ // @section geometry
+ 
+ // The size of the printable area
+-#define X_BED_SIZE 200
+-#define Y_BED_SIZE 200
++#define X_BED_SIZE 235
++#define Y_BED_SIZE 235
+ 
+ // Travel limits (linear=mm, rotational=°) after homing, corresponding to endstop positions.
+ #define X_MIN_POS 0
+@@ -2013,7 +2048,7 @@
+ #define Z_MIN_POS 0
+ #define X_MAX_POS X_BED_SIZE
+ #define Y_MAX_POS Y_BED_SIZE
+-#define Z_MAX_POS 200
++#define Z_MAX_POS 250
+ //#define I_MIN_POS 0
+ //#define I_MAX_POS 50
+ //#define J_MIN_POS 0
+@@ -2493,7 +2528,7 @@
+ //#define PRECISE_Z_HOMING
+ 
+ // Homing speeds (linear=mm/min, rotational=°/min)
+-#define HOMING_FEEDRATE_MM_M { (50*60), (50*60), (4*60) }
++#define HOMING_FEEDRATE_MM_M { (20*60), (20*60), (4*60) }
+ 
+ // Edit homing feedrates with M210 and MarlinUI menu items
+ //#define EDITABLE_HOMING_FEEDRATE
+@@ -2574,7 +2609,7 @@
+  *   M501 - Read settings from EEPROM. (i.e., Throw away unsaved changes)
+  *   M502 - Revert settings to "factory" defaults. (Follow with M500 to init the EEPROM.)
+  */
+-//#define EEPROM_SETTINGS     // Persistent storage with M500 and M501
++#define EEPROM_SETTINGS       // Persistent storage with M500 and M501
+ //#define DISABLE_M503        // Saves ~2700 bytes of flash. Disable for release!
+ #define EEPROM_CHITCHAT       // Give feedback on EEPROM commands. Disable to save flash.
+ #define EEPROM_BOOT_SILENT    // Keep M503 quiet and only give errors during first load
+@@ -2614,16 +2649,16 @@
+ // Preheat Constants - Up to 10 are supported without changes
+ //
+ #define PREHEAT_1_LABEL       "PLA"
+-#define PREHEAT_1_TEMP_HOTEND 180
+-#define PREHEAT_1_TEMP_BED     70
++#define PREHEAT_1_TEMP_HOTEND 185
++#define PREHEAT_1_TEMP_BED     45
+ #define PREHEAT_1_TEMP_CHAMBER 35
+-#define PREHEAT_1_FAN_SPEED     0 // Value from 0 to 255
++#define PREHEAT_1_FAN_SPEED   255 // Value from 0 to 255
+ 
+ #define PREHEAT_2_LABEL       "ABS"
+ #define PREHEAT_2_TEMP_HOTEND 240
+-#define PREHEAT_2_TEMP_BED    110
++#define PREHEAT_2_TEMP_BED     70
+ #define PREHEAT_2_TEMP_CHAMBER 35
+-#define PREHEAT_2_FAN_SPEED     0 // Value from 0 to 255
++#define PREHEAT_2_FAN_SPEED   255 // Value from 0 to 255
+ 
+ /**
+  * @section nozzle park
+@@ -2820,7 +2855,7 @@
+  * SD Card support is disabled by default. If your controller has an SD slot,
+  * you must uncomment the following option or it won't work.
+  */
+-//#define SDSUPPORT
++#define SDSUPPORT
+ 
+ /**
+  * SD CARD: ENABLE CRC
+@@ -2956,7 +2991,7 @@
+ // If you have a speaker that can produce tones, enable it here.
+ // By default Marlin assumes you have a buzzer with a fixed frequency.
+ //
+-//#define SPEAKER
++//#define SPEAKER // no display, no beeper
+ 
+ //
+ // The duration and frequency for the UI feedback sound.
+@@ -3282,7 +3317,7 @@
+ //
+ // Connect to EXP1 on RAMPS and compatible boards.
+ //
+-//#define CR10_STOCKDISPLAY
++//#define CR10_STOCKDISPLAY // EXP1 is used by the ESP32-S3 bridge
+ 
+ //
+ // Ender-2 OEM display, a variant of the MKS_MINI_12864
+@@ -3787,7 +3822,9 @@
+  * which is not as annoying as with the hardware PWM. On the other hand, if this frequency
+  * is too low, you should also increment SOFT_PWM_SCALE.
+  */
+-//#define FAN_SOFT_PWM
++#ifdef ENDER3_BOARD_V422
++  #define FAN_SOFT_PWM
++#endif
+ 
+ /**
+  * Incrementing this by 1 will double the software PWM frequency, affecting heaters, and
+diff --git a/Marlin/Configuration_adv.h b/Marlin/Configuration_adv.h
+index ddde4ad..1652722 100644
+--- a/Marlin/Configuration_adv.h
++++ b/Marlin/Configuration_adv.h
+@@ -21,6 +21,8 @@
+  */
+ #pragma once
+ 
++#define CONFIG_EXAMPLES_DIR "Creality/Ender-3/CrealityV1"
++
+ /**
+  * Configuration_adv.h
+  *
+@@ -564,9 +566,9 @@
+  * Hotend Idle Timeout
+  * Prevent filament in the nozzle from charring and causing a critical jam.
+  */
+-//#define HOTEND_IDLE_TIMEOUT
++#define HOTEND_IDLE_TIMEOUT // Turns heaters off if the ESP32 bridge dies mid-print
+ #if ENABLED(HOTEND_IDLE_TIMEOUT)
+-  #define HOTEND_IDLE_TIMEOUT_SEC (5*60)    // (seconds) Time without extruder movement to trigger protection
++  #define HOTEND_IDLE_TIMEOUT_SEC (10*60)   // (seconds) Time without extruder movement to trigger protection
+   #define HOTEND_IDLE_MIN_TRIGGER   180     // (°C) Minimum temperature to enable hotend protection
+   #define HOTEND_IDLE_NOZZLE_TARGET   0     // (°C) Safe temperature for the nozzle after timeout
+   #define HOTEND_IDLE_BED_TARGET      0     // (°C) Safe temperature for the bed after timeout
+@@ -965,7 +967,7 @@
+ //#define HOMING_BACKOFF_POST_MM { 2, 2, 2 }  // (linear=mm, rotational=°) Backoff from endstops after homing
+ //#define XY_COUNTERPART_BACKOFF_MM 0         // (mm) Backoff X after homing Y, and vice-versa
+ 
+-//#define QUICK_HOME                          // If G28 contains XY do a diagonal move first
++#define QUICK_HOME                            // If G28 contains XY do a diagonal move first
+ //#define HOME_Y_BEFORE_X                     // If G28 contains XY home Y before X
+ //#define HOME_Z_FIRST                        // Home Z first. Requires a real endstop (not a probe).
+ //#define CODEPENDENT_XY_HOMING               // If X/Y can't home without homing Y/X first
+@@ -1016,7 +1018,7 @@
+    * differs, a mode set EEPROM write will be completed at initialization.
+    * Use the option below to force an EEPROM write to a V3.1 probe regardless.
+    */
+-  //#define BLTOUCH_SET_5V_MODE
++  #define BLTOUCH_SET_5V_MODE
+ 
+   // Safety: Enable voltage mode settings in the LCD menu.
+   //#define BLTOUCH_LCD_VOLTAGE_MENU
+@@ -1161,7 +1163,7 @@
+    *
+    * :{'M3_CW':'M3 Clockwise','M3_CCW':'M3 Counter-Clockwise','M4_CW':'M4 Clockwise','M4_CCW':'M4 Counter-Clockwise','M5_CW':'M5 Clockwise','M5_CCW':'M5 Counter-Clockwise'}
+    */
+-  #define TRAMMING_SCREW_THREAD M3_CW
++  #define TRAMMING_SCREW_THREAD M4_CW
+ 
+ #endif
+ 
+@@ -1664,7 +1666,7 @@
+ #if HAS_MARLINUI_MENU
+ 
+   // Include a page of printer information in the LCD Main Menu
+-  //#define LCD_INFO_MENU
++  #define LCD_INFO_MENU
+   #if ENABLED(LCD_INFO_MENU)
+     //#define LCD_PRINTER_INFO_IS_BOOTSCREEN // Show bootscreen(s) instead of Printer Info pages
+     //#define BUILD_INFO_MENU_ITEM           // Add a menu item to display the build date and time
+@@ -1724,12 +1726,12 @@
+       //#define BOOT_MARLIN_LOGO_ANIMATED // Animated Marlin logo. Costs ~3260 (or ~940) bytes of flash.
+     #endif
+     #if ANY(HAS_MARLINUI_U8GLIB, TOUCH_UI_FTDI_EVE, HAS_MARLINUI_HD44780, HAS_GRAPHICAL_TFT)
+-      //#define SHOW_CUSTOM_BOOTSCREEN    // Show the bitmap in Marlin/_Bootscreen.h on startup.
++      #define SHOW_CUSTOM_BOOTSCREEN      // Show the bitmap in Marlin/_Bootscreen.h on startup.
+     #endif
+   #endif
+ 
+   #if HAS_MARLINUI_U8GLIB
+-    //#define CUSTOM_STATUS_SCREEN_IMAGE  // Show the bitmap in Marlin/_Statusscreen.h on the status screen.
++    #define CUSTOM_STATUS_SCREEN_IMAGE    // Show the bitmap in Marlin/_Statusscreen.h on the status screen.
+   #endif
+ 
+   //#define SOUND_MENU_ITEM   // Add a mute option to the LCD menu
+@@ -1747,7 +1749,7 @@
+   //#define LCD_TIMEOUT_TO_STATUS 15000   // (ms)
+ 
+   // Scroll a longer status message into view
+-  //#define STATUS_MESSAGE_SCROLLING
++  #define STATUS_MESSAGE_SCROLLING
+ 
+   // Apply a timeout to low-priority status messages
+   //#define STATUS_MESSAGE_TIMEOUT_SEC 30 // (seconds)
+@@ -1856,7 +1858,7 @@
+   //#define SD_DETECT_STATE HIGH
+ 
+   //#define SD_IGNORE_AT_STARTUP            // Don't mount the SD card when starting up
+-  //#define SDCARD_READONLY                 // Read-only SD card (to save over 2K of flash)
++  #define SDCARD_READONLY                   // Read-only SD card (to save over 2K of flash)
+ 
+   //#define GCODE_REPEAT_MARKERS            // Enable G-code M808 to set repeat markers and do looping
+ 
+@@ -1984,7 +1986,7 @@
+   //#define LONG_FILENAME_WRITE_SUPPORT   // Create / delete files with long filenames via M28, M30, and Binary Transfer Protocol
+   //#define M20_TIMESTAMP_SUPPORT         // Include timestamps by adding the 'T' flag to M20 commands
+ 
+-  //#define SCROLL_LONG_FILENAMES         // Scroll long filenames in the SD card menu
++  #define SCROLL_LONG_FILENAMES           // Scroll long filenames in the SD card menu
+ 
+   //#define SD_ABORT_NO_COOLDOWN          // Leave the heaters on after Stop Print (not recommended!)
+ 
+@@ -2451,7 +2453,7 @@
+  *
+  * Warning: Does not respect endstops!
+  */
+-//#define BABYSTEPPING
++#define BABYSTEPPING
+ #if ENABLED(BABYSTEPPING)
+   //#define EP_BABYSTEPPING                 // M293/M294 babystepping with EMERGENCY_PARSER support
+   //#define BABYSTEP_WITHOUT_HOMING
+@@ -2462,7 +2464,7 @@
+   #define BABYSTEP_MULTIPLICATOR_Z  1       // (steps or mm) Steps or millimeter distance for each Z babystep
+   #define BABYSTEP_MULTIPLICATOR_XY 1       // (steps or mm) Steps or millimeter distance for each XY babystep
+ 
+-  //#define DOUBLECLICK_FOR_Z_BABYSTEPPING  // Double-click on the Status Screen for Z Babystepping.
++  #define DOUBLECLICK_FOR_Z_BABYSTEPPING    // Double-click on the Status Screen for Z Babystepping.
+   #if ENABLED(DOUBLECLICK_FOR_Z_BABYSTEPPING)
+     #define DOUBLECLICK_MAX_INTERVAL 1250   // (ms) Maximum interval between clicks.
+                                             // Note: Extra time may be added to mitigate controller latency.
+@@ -2842,7 +2844,7 @@
+  * To use flow control, set this buffer size to at least 1024 bytes.
+  * :[0, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048]
+  */
+-//#define RX_BUFFER_SIZE 1024
++#define RX_BUFFER_SIZE 256
+ 
+ #if RX_BUFFER_SIZE >= 1024
+   // Enable to have the controller send XON/XOFF control characters to
+@@ -2879,7 +2881,7 @@
+  * Currently handles M108, M112, M410, M876
+  * NOTE: Not yet implemented for all platforms.
+  */
+-//#define EMERGENCY_PARSER
++#define EMERGENCY_PARSER // M112, M108 and M410 act immediately
+ 
+ /**
+  * Realtime Reporting (requires EMERGENCY_PARSER)
+@@ -3206,7 +3208,7 @@
+   #endif
+ 
+   #if AXIS_IS_TMC_CONFIG(X)
+-    #define X_CURRENT       800        // (mA) RMS current. Multiply by 1.414 for peak current.
++    #define X_CURRENT       580        // (mA) RMS current. Multiply by 1.414 for peak current.
+     #define X_CURRENT_HOME  X_CURRENT  // (mA) RMS current for homing. (Typically lower than *_CURRENT.)
+     #define X_MICROSTEPS     16        // 0..256
+     #define X_RSENSE          0.11
+@@ -3226,7 +3228,7 @@
+   #endif
+ 
+   #if AXIS_IS_TMC_CONFIG(Y)
+-    #define Y_CURRENT       800
++    #define Y_CURRENT       580
+     #define Y_CURRENT_HOME  Y_CURRENT
+     #define Y_MICROSTEPS     16
+     #define Y_RSENSE          0.11
+@@ -3246,7 +3248,7 @@
+   #endif
+ 
+   #if AXIS_IS_TMC_CONFIG(Z)
+-    #define Z_CURRENT       800
++    #define Z_CURRENT       580
+     #define Z_CURRENT_HOME  Z_CURRENT
+     #define Z_MICROSTEPS     16
+     #define Z_RSENSE          0.11
+@@ -3346,7 +3348,7 @@
+   #endif
+ 
+   #if AXIS_IS_TMC_CONFIG(E0)
+-    #define E0_CURRENT      800
++    #define E0_CURRENT      650
+     #define E0_MICROSTEPS    16
+     #define E0_RSENSE         0.11
+     #define E0_CHAIN_POS     -1
+@@ -3552,7 +3554,7 @@
+    * Define your own with:
+    * { <off_time[1..15]>, <hysteresis_end[-3..12]>, hysteresis_start[1..8] }
+    */
+-  #define CHOPPER_TIMING CHOPPER_DEFAULT_12V        // All axes (override below)
++  #define CHOPPER_TIMING CHOPPER_DEFAULT_24V        // All axes (override below)
+   //#define CHOPPER_TIMING_X  CHOPPER_TIMING        // For X Axes (override below)
+   //#define CHOPPER_TIMING_X2 CHOPPER_TIMING_X
+   //#define CHOPPER_TIMING_Y  CHOPPER_TIMING        // For Y Axes (override below)
+diff --git a/ini/ender3.ini b/ini/ender3.ini
+new file mode 100644
+index 0000000..3ebb0b4
+--- /dev/null
++++ b/ini/ender3.ini
+@@ -0,0 +1,26 @@
++#
++# Ender-3 environments: no display, ESP32-S3 WiFi bridge on EXP1
++#
++
++# Creality3D V1.1.2 (ATmega1284P), upload over USB, 57600 baud bootloader
++[env:ender3_v112]
++extends      = env:melzi_optimized
++
++# Same board with an Optiboot bootloader (115200 baud)
++[env:ender3_v112_optiboot]
++extends      = env:melzi_optiboot_optimized
++
++# Same board through the 6-pin ISP header with a USBasp.
++# Use this if the board has no bootloader. It erases an existing bootloader.
++[env:ender3_v112_usbasp]
++extends         = env:melzi_optimized
++upload_protocol = usbasp
++upload_flags    = -Pusb
++                  -B4
++
++# Creality V4.2.2 (STM32F103RE or GD32F303RE). NOT for V1.1.2 or V4.2.7.
++# Never use it on V4.2.3: there PB10 drives the bed heater, here it is the UART.
++# Copy the built .bin to an SD card and power-cycle the printer.
++[env:ender3_v422]
++extends      = env:STM32F103RE_creality
++build_flags  = ${env:STM32F103RE_creality.build_flags} -DENDER3_BOARD_V422
+diff --git a/platformio.ini b/platformio.ini
+index 5b6d3a3..ec5e28b 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -13,10 +13,11 @@
+ [platformio]
+ src_dir      = Marlin
+ boards_dir   = buildroot/share/PlatformIO/boards
+-default_envs = mega2560
++default_envs = ender3_v422
+ include_dir  = Marlin
+ extra_configs =
+     Marlin/config.ini
++    ini/ender3.ini
+     ini/avr.ini
+     ini/due.ini
+     ini/esp32.ini

@@ -1,0 +1,6 @@
+.pio/
+__pycache__/
+*.pyc
+*.blend[0-9]*
+# Sliced files: tied to one printer and filament, recreate them from the STL files
+Custom-firmware/wifi-bridge/3D-case/*.gcode
